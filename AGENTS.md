@@ -9,6 +9,25 @@
 
 ## Status handoff
 
+### Update aplikasi kamera (2026-12-01)
+
+- Atas permintaan pengguna, pekerjaan diperluas sementara dari modelling ke prototipe browser kamera.
+- `camera/app.js` memulai kamera lebih dulu dengan `getUserMedia` (640×480), memasang stream ke video, lalu memuat MediaPipe secara dinamis. Jika CDN/model landmark gagal, preview kamera tetap berjalan dan UI memberi pesan bahwa analisis EAR tidak tersedia.
+- Listener start/stop terhubung ke ID HTML yang sesuai; kegagalan izin, kamera tidak ditemukan, perangkat sibuk, dan konteks non-localhost/HTTPS ditampilkan di UI. Stop menghentikan semua track dan mengembalikan status.
+- `camera/index.html` memisahkan heading/status dari grid kamera-panel; desktop memakai dua kolom sejajar dan layar kecil menumpuk panel di bawah kamera. Teks privasi dan navigasi dashboard tetap dipertahankan.
+- `camera/style.css` mengatur visibilitas video lewat class `camera-active`, bukan selector atribut `srcObject` yang tidak valid.
+- Verifikasi yang dilakukan: `node --check camera/app.js`, validasi ID dan atribut video, `git diff --check`, serta HTTP 200 untuk halaman, script, dan CSS pada `localhost:8000`. Kamera fisik dan izin browser belum diuji otomatis.
+- Batasan: EAR dan durasi peringatan masih heuristik prototipe, bukan CNN terlatih, diagnosis, atau alat keselamatan. Jangan melaporkan evaluasi kinerja tanpa pengujian berizin dan data yang sesuai.
+
+### Pesan untuk tim aplikasi
+
+- Perubahan prototipe browser berada di `camera/`; periksa `camera/app.js`, `camera/index.html`, dan `camera/style.css` sebelum mengembangkan fitur kamera lanjutan.
+- Jalankan dari root proyek dengan `python -m http.server 8000`, buka `http://localhost:8000/camera/`, lalu izinkan kamera. Internet dibutuhkan untuk memuat library/WASM/model MediaPipe dari CDN.
+- Jika kamera tidak aktif, periksa pesan UI dan Console browser; penyebab izin, kamera sedang dipakai aplikasi lain, atau kegagalan CDN sekarang dibedakan.
+- Setelah mengubah UI, pertahankan pengecekan start/stop, pembersihan seluruh track kamera, status saat model gagal, privasi pemrosesan lokal, dan layout responsif.
+- Threshold EAR/durasi belum dikalibrasi. Jangan menganggap peringatan sebagai hasil model atau klaim microsleep.
+
+
 | Gate | Status | Bukti |
 |---|---|---|
 | G1 · Audit | Lulus dengan catatan | `notebooks/01_audit_dataset.ipynb`, `reports/metrics/eda_summary.json`. Input mata adalah crop satu mata; input mulut adalah wajah utuh. |
