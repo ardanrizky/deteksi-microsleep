@@ -34,6 +34,65 @@ document.addEventListener('DOMContentLoaded', () => {
   const warningDuration = 1.5;
   const warningCooldown = 5000;
 
+  // Web Audio API untuk Suara Alarm
+  let audioContext = null;
+  let alarmInterval = null;
+
+  function initAudio() {
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioContext && audioContext.state === 'suspended') {
+      audioContext.resume();
+    }
+  }
+
+  function playAlertBeep(frequency = 900, duration = 0.2, type = 'sawtooth') {
+    try {
+      initAudio();
+      if (!audioContext) return;
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(frequency, audioContext.currentTime);
+      gain.gain.setValueAtTime(0.25, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.start();
+      osc.stop(audioContext.currentTime + duration);
+    } catch (e) {
+      console.warn('Gagal memutar audio:', e);
+    }
+  }
+
+  function startAlarmSound() {
+    if (alarmInterval) return;
+    // Suara sirine / dual-tone alarm dua nada cepat
+    playAlertBeep(950, 0.18, 'sawtooth');
+    setTimeout(() => playAlertBeep(750, 0.18, 'sawtooth'), 200);
+    alarmInterval = setInterval(() => {
+      playAlertBeep(950, 0.18, 'sawtooth');
+      setTimeout(() => playAlertBeep(750, 0.18, 'sawtooth'), 200);
+    }, 450);
+
+    const frame = document.querySelector('.camera-frame');
+    if (frame) {
+      frame.classList.add('ring-4', 'ring-rose-500', 'animate-pulse');
+    }
+  }
+
+  function stopAlarmSound() {
+    if (alarmInterval) {
+      clearInterval(alarmInterval);
+      alarmInterval = null;
+    }
+    const frame = document.querySelector('.camera-frame');
+    if (frame) {
+      frame.classList.remove('ring-4', 'ring-rose-500', 'animate-pulse');
+    }
+  }
+
   function distance(a, b) {
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
@@ -107,6 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const result = landmarker.detectForVideo(video, performance.now());
       lastVideoTime = video.currentTime;
       if (!result.faceLandmarks.length) {
+        stopAlarmSound();
         context.clearRect(0, 0, canvas.width, canvas.height);
         faceValue.textContent = 'Tidak terdeteksi';
         faceValue.className = 'text-amber-300';
@@ -130,7 +190,8 @@ document.addEventListener('DOMContentLoaded', () => {
           const duration = (now - closedSince) / 1000;
           closedDuration.textContent = `${duration.toFixed(1)} dtk`;
           if (duration >= warningDuration) {
-            setDetectionState('alert', 'Mata tertutup lama', 'Indikator EAR melewati durasi prototipe. Beristirahatlah; hasil ini bukan diagnosis.');
+            setDetectionState('alert', 'Mata tertutup lama (Microsleep)', 'Peringatan! Mata terpejam melewati batas 1.5 detik. Segera beristirahat!');
+            startAlarmSound();
             if (!warningActive && now - lastWarning > warningCooldown) {
               warningCount += 1;
               eventCount.textContent = String(warningCount);
@@ -142,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
             setDetectionState('warning', 'Mata tampak tertutup', `Memantau durasi; peringatan prototipe setelah ${warningDuration.toFixed(1)} detik.`);
           }
         } else {
+          stopAlarmSound();
           closedSince = null;
           warningActive = false;
           closedDuration.textContent = '0,0 dtk';
@@ -217,6 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   startButton.addEventListener('click', async () => {
+    initAudio();
     startButton.disabled = true;
     message.textContent = 'Meminta izin kamera…';
     console.log('[camera] Meminta akses kamera');
@@ -263,6 +326,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   stopButton.addEventListener('click', () => {
+    stopAlarmSound();
     cancelAnimationFrame(animationFrame);
     if (stream) stream.getTracks().forEach((track) => track.stop());
     if (landmarker) landmarker.close();
@@ -286,6 +350,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   window.addEventListener('pagehide', () => {
+    stopAlarmSound();
     cancelAnimationFrame(animationFrame);
     if (stream) stream.getTracks().forEach((track) => track.stop());
     if (landmarker) landmarker.close();
