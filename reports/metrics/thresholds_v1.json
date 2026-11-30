@@ -1,0 +1,12 @@
+{
+  "approved": true,
+  "scope": "single_dataset_exploratory",
+  "eye_validation": {"min_recall_closed": 0.90, "min_precision_closed": 0.90, "min_pr_auc": 0.95},
+  "mouth_validation": {"min_precision_yawn": 0.90, "min_recall_yawn": 0.75},
+  "max_pr_auc_seed_sd": 0.02,
+  "calibration_if_used": {"max_ece": 0.05},
+  "external_pr_auc_drop": "not_applicable_single_dataset",
+  "event": {"min_closed_long_recall": 0.90, "max_median_delay_over_hold_seconds": 0.5},
+  "false_alarms": {"max_per_hour": 2, "min_negative_minutes_for_rate": 60, "report_upper_confidence_bound": true},
+  "cpu": {"max_median_inference_ms_for_three_crops": 15, "min_pipeline_fps": 15}
+}

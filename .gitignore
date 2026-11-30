@@ -3,6 +3,17 @@ Dataset/
 dataset/
 *.zip
 *.tar.gz
+/data/raw/kaggle/**
+!/data/raw/kaggle/.gitkeep
+/data/raw/own_recordings/**
+!/data/raw/own_recordings/.gitkeep
+/data/interim/**
+!/data/interim/.gitkeep
+/data/processed/**
+!/data/processed/.gitkeep
+/models/**/*.keras
+*.task
+.env
 
 # Python cache & virtualenv
 __pycache__/

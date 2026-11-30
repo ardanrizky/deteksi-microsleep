@@ -1,0 +1,123 @@
+{
+  "gate": "G2",
+  "status": "passed_with_notes",
+  "checks": {
+    "groups_present": true,
+    "groups_do_not_cross": true,
+    "clusters_do_not_cross": true,
+    "exact_hash_unique": true,
+    "original_test_untouched": true,
+    "labels_binary": true,
+    "eye_train_class_share": true,
+    "eye_train_enough_groups": true,
+    "eye_val_class_share": true,
+    "eye_val_enough_groups": true,
+    "eye_test_class_share": true,
+    "eye_test_enough_groups": true,
+    "mouth_train_class_share": true,
+    "mouth_train_enough_groups": true,
+    "mouth_val_class_share": true,
+    "mouth_val_enough_groups": true,
+    "mouth_test_class_share": true,
+    "mouth_test_enough_groups": true
+  },
+  "distribution": {
+    "eye": {
+      "train": {
+        "images": 882,
+        "positive": 441,
+        "groups_per_class": {
+          "0": 439,
+          "1": 439
+        },
+        "positive_share_delta": 0.0
+      },
+      "val": {
+        "images": 176,
+        "positive": 88,
+        "groups_per_class": {
+          "0": 88,
+          "1": 88
+        },
+        "positive_share_delta": 0.0
+      },
+      "test": {
+        "images": 176,
+        "positive": 88,
+        "groups_per_class": {
+          "0": 87,
+          "1": 87
+        },
+        "positive_share_delta": 0.0
+      }
+    },
+    "mouth": {
+      "train": {
+        "images": 713,
+        "positive": 354,
+        "groups_per_class": {
+          "0": 162,
+          "1": 147
+        },
+        "positive_share_delta": 2.8078569453415803e-06
+      },
+      "val": {
+        "images": 143,
+        "positive": 71,
+        "groups_per_class": {
+          "0": 34,
+          "1": 26
+        },
+        "positive_share_delta": 7.0000069999909265e-06
+      },
+      "test": {
+        "images": 143,
+        "positive": 71,
+        "groups_per_class": {
+          "0": 30,
+          "1": 27
+        },
+        "positive_share_delta": 7.0000069999909265e-06
+      }
+    }
+  },
+  "external": "not_applicable_single_dataset",
+  "excluded": {
+    "near_duplicate_cluster_cap": 219,
+    "landmark_fail": 15
+  },
+  "scope": "exploratory pseudo-groups; original test not used",
+  "train_diagnostics": {
+    "eye": {
+      "metadata_roc_auc_mean": 0.6130467700933078,
+      "metadata_roc_auc_folds": [
+        0.5644369834710744,
+        0.6005940082644627,
+        0.5979043050119934,
+        0.6204803719008264,
+        0.6818181818181818
+      ],
+      "shortcut_risk": false,
+      "class_weights": {
+        "0": 1.0,
+        "1": 1.0
+      }
+    },
+    "mouth": {
+      "metadata_roc_auc_mean": 0.6113130518039406,
+      "metadata_roc_auc_folds": [
+        0.7278951486697964,
+        0.5690140845070423,
+        0.5345238095238095,
+        0.5786749482401655,
+        0.6464572680788896
+      ],
+      "shortcut_risk": false,
+      "class_weights": {
+        "0": 0.9930362116991643,
+        "1": 1.0070621468926553
+      }
+    }
+  },
+  "threshold_approval": "thresholds_v1.json"
+}

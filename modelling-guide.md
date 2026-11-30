@@ -27,6 +27,8 @@ Dokumen ini adalah **instruksi kerja** untuk AI agent yang mengerjakan sisi mode
 
 ### Cakupan sesi lokal (keputusan tim)
 
+Untuk G1, verifikasi lisensi bukan syarat sesi lokal. Gunakan pseudo-grup berbasis klaster pHash dan stem sebagai strategi eksploratif yang disetujui; jangan klaim independensi subjek. Untuk G3, baseline landmark mata tidak berlaku (input crop satu mata); baseline landmark mulut tetap wajib. Perubahan ini tidak melonggarkan audit kebocoran antar pseudo-grup di G2 atau membuka holdout.
+
 Gunakan hanya dataset Kaggle `yawn_eye_dataset_new` di `data/raw/kaggle/dataset_new/`. Ketentuan tiga dataset pada G1 dibaca sebagai audit lengkap atas satu sumber ini; MRL dan hoangtung719 tidak menjadi prasyarat. Uji eksternal lintas dataset tidak berlaku dan tidak boleh diganti dengan klaim generalisasi dari test internal. Kriteria G1 lainnya, split berkelompok, serta aturan holdout tetap berlaku. Piksel folder test bawaan tetap terkunci di luar notebook 06.
 
 ### Peran dan sumber kebenaran

@@ -1,0 +1,178 @@
+{
+  "stage": "01_train_audit_partial",
+  "seed": 42,
+  "observed_top_level_folders": [
+    "dataset_new"
+  ],
+  "image_files_by_folder": {
+    "dataset_new/test/Closed": 109,
+    "dataset_new/test/Open": 109,
+    "dataset_new/test/no_yawn": 109,
+    "dataset_new/test/yawn": 106,
+    "dataset_new/train/Closed": 617,
+    "dataset_new/train/Open": 617,
+    "dataset_new/train/no_yawn": 616,
+    "dataset_new/train/yawn": 617
+  },
+  "image_file_total": 2900,
+  "decoded_images": 2467,
+  "training_runs": 0,
+  "gate": {
+    "id": "G1",
+    "status": "passed_with_notes",
+    "reasons": [],
+    "notes": [
+      "User approved exploratory pseudo-groups; subject independence is not established",
+      "Eye landmark baseline is not applicable; mouth landmark baseline remains required",
+      "License unverified and not a gate requirement for this local session",
+      "No cross-dataset external evaluation"
+    ]
+  },
+  "source_dataset": "yawn_eye",
+  "source_url": "https://www.kaggle.com/datasets/serenaraju/yawn-eye-dataset-new",
+  "dataset_role": "sole development source; original test locked; no external dataset",
+  "decoded_holdout_images": 0,
+  "unreadable_train": [],
+  "exact_duplicate_excess": 0,
+  "train_by_label": {
+    "Closed": {
+      "files": 617,
+      "width": [
+        67,
+        1625
+      ],
+      "height": [
+        54,
+        1625
+      ],
+      "channels": {
+        "3": 615,
+        "4": 2
+      }
+    },
+    "Open": {
+      "files": 617,
+      "width": [
+        50,
+        1514
+      ],
+      "height": [
+        40,
+        1515
+      ],
+      "channels": {
+        "3": 617
+      }
+    },
+    "no_yawn": {
+      "files": 616,
+      "width": [
+        640,
+        640
+      ],
+      "height": [
+        480,
+        480
+      ],
+      "channels": {
+        "3": 616
+      }
+    },
+    "yawn": {
+      "files": 617,
+      "width": [
+        640,
+        640
+      ],
+      "height": [
+        480,
+        480
+      ],
+      "channels": {
+        "3": 617
+      }
+    }
+  },
+  "metadata_only_cv": {
+    "eye": {
+      "roc_auc_mean": 0.6085582160261845,
+      "roc_auc_folds": [
+        0.5505983350676379,
+        0.6259755463059312,
+        0.6596602551391366,
+        0.6007667393747108,
+        0.6057902042435059
+      ],
+      "n": 1234,
+      "group_proxy": "filename stem; subject identity not verified"
+    },
+    "mouth": {
+      "roc_auc_mean": 0.5819828420129023,
+      "roc_auc_folds": [
+        0.6068121693121693,
+        0.5755635587568361,
+        0.5775206611570247,
+        0.5999615778688525,
+        0.5500562429696289
+      ],
+      "n": 1233,
+      "group_proxy": "filename stem; subject identity not verified"
+    }
+  },
+  "near_duplicate_train": {
+    "hamming_max": 3,
+    "pair_count": 1817,
+    "non_singleton_clusters": 201,
+    "largest_cluster": 21,
+    "conflicting_task_clusters": 35,
+    "candidate_groups": 986
+  },
+  "visual_review": {
+    "samples": 100,
+    "status": "class mapping supported by sampled grids",
+    "location": "data/interim/label_review",
+    "eye": "single_eye_roi",
+    "mouth": "full_face",
+    "limitations": [
+      "Some eyes are dark or blurry",
+      "A still frame cannot distinguish yawning from all other reasons for an open mouth"
+    ]
+  },
+  "facemesh_train": {
+    "status": "measured",
+    "by_class": {
+      "no_yawn": {
+        "images": 616,
+        "landmark_ok": 612,
+        "roi_ok": 612,
+        "roi_fraction": 0.9935064935064936,
+        "roi_failed_paths": [
+          "dataset_new/train/no_yawn/1133.jpg",
+          "dataset_new/train/no_yawn/1559.jpg",
+          "dataset_new/train/no_yawn/2500.jpg",
+          "dataset_new/train/no_yawn/94.jpg"
+        ]
+      },
+      "yawn": {
+        "images": 617,
+        "landmark_ok": 606,
+        "roi_ok": 606,
+        "roi_fraction": 0.9821717990275527,
+        "roi_failed_paths": [
+          "dataset_new/train/yawn/282.jpg",
+          "dataset_new/train/yawn/330.jpg",
+          "dataset_new/train/yawn/335.jpg",
+          "dataset_new/train/yawn/351.jpg",
+          "dataset_new/train/yawn/352.jpg",
+          "dataset_new/train/yawn/418.jpg",
+          "dataset_new/train/yawn/464.jpg",
+          "dataset_new/train/yawn/610.jpg",
+          "dataset_new/train/yawn/618.jpg",
+          "dataset_new/train/yawn/620.jpg",
+          "dataset_new/train/yawn/91.jpg"
+        ]
+      }
+    },
+    "eye": "not_applicable_single_eye_roi"
+  }
+}
