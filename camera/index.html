@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>Kamera Deteksi Kantuk | Fleet Safety Guardian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+  <header class="border-b border-white/10 bg-slate-950/90">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
+      <div class="flex items-center gap-3">
+        <div class="rounded-xl border border-cyan-400/20 bg-cyan-400/10 p-2.5 text-cyan-300"><i data-lucide="scan-eye" class="h-5 w-5"></i></div>
+        <div><p class="font-semibold tracking-tight">Microsleep Monitor</p><p class="text-xs text-slate-400">Kamera deteksi lokal</p></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="clock" class="hidden font-mono text-xs text-slate-400 sm:inline">--:--:--</span>
+        <a href="../dashboard/index.html" class="rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/5">Kembali ke dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-5 py-8">
+    <div class="mb-4 hidden flex-wrap items-end justify-between gap-3 lg:flex">
+      <div><p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Sesi pemantauan</p><h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Kamera deteksi kantuk</h1><p class="mt-2 max-w-xl text-sm text-slate-400">Prototipe lokal memakai landmark wajah dan rasio mata (EAR). Model CNN terlatih belum tersedia.</p></div>
+      <span id="cameraStatus" class="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300"><span class="h-2 w-2 rounded-full bg-slate-500"></span>Kamera mati</span>
+    </div>
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3 lg:hidden">
+      <div><p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Sesi pemantauan</p><h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Kamera deteksi kantuk</h1><p class="mt-2 max-w-xl text-sm text-slate-400">Prototipe lokal memakai landmark wajah dan rasio mata (EAR). Model CNN terlatih belum tersedia.</p></div>
+      <span id="cameraStatusMobile" class="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300"><span class="h-2 w-2 rounded-full bg-slate-500"></span>Kamera mati</span>
+    </div>
+    <div class="grid items-start gap-6 lg:grid-cols-[1.55fr_0.8fr]">
+    <section class="flex flex-col">
+      <div class="camera-frame relative flex-1 overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-2xl">
+        <video id="cameraVideo" class="absolute inset-0 h-full w-full object-cover" autoplay playsinline muted></video>
+        <div id="cameraPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+          <div class="mb-4 rounded-2xl border border-white/10 bg-white/5 p-4 text-slate-400"><i data-lucide="camera" class="h-8 w-8"></i></div>
+          <p class="font-medium text-slate-200">Pratinjau kamera akan tampil di sini</p>
+          <p class="mt-2 max-w-sm text-xs leading-5 text-slate-500">Gunakan koneksi localhost atau HTTPS, lalu izinkan akses kamera pada browser.</p>
+        </div>
+        <canvas id="landmarkCanvas" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+        <div class="pointer-events-none absolute inset-0"><div class="scan-corner left-5 top-5"></div><div class="scan-corner right-5 top-5 rotate-90"></div><div class="scan-corner bottom-5 right-5 rotate-180"></div><div class="scan-corner bottom-5 left-5 -rotate-90"></div></div>
+        <div class="absolute bottom-4 left-4 rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-xs text-slate-300 backdrop-blur"><span class="mr-2 inline-block h-2 w-2 rounded-full bg-slate-500" id="previewDot"></span><span id="previewLabel">Menunggu kamera</span></div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button id="startCamera" class="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"><i data-lucide="video" class="h-4 w-4"></i>Aktifkan kamera</button>
+        <button id="stopCamera" class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900 px-5 py-3 text-sm font-semibold text-slate-300 transition hover:bg-slate-800" disabled><i data-lucide="video-off" class="h-4 w-4"></i>Matikan kamera</button>
+      </div>
+      <p id="cameraMessage" role="status" class="mt-3 min-h-5 text-xs text-slate-400">Kamera hanya ditampilkan di browser dan tidak direkam.</p>
+
+    </section>
+
+    <aside class="flex flex-col gap-4 lg:pt-0">
+      <section class="rounded-2xl border border-white/10 bg-slate-900/80 p-5">
+        <div class="flex items-center gap-2"><i data-lucide="activity" class="h-4 w-4 text-cyan-300"></i><h2 class="text-sm font-semibold">Status deteksi</h2></div>
+        <div id="detectionPanel" class="mt-5 rounded-xl border border-slate-700 bg-slate-950/60 p-4">
+          <p id="detectionLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Menunggu kamera</p>
+          <p id="detectionDetail" class="mt-2 text-sm leading-6 text-slate-400">Analisis EAR berjalan lokal di browser. Ini hanya indikator prototipe, bukan diagnosis.</p>
+        </div>
+        <div class="mt-4 space-y-3 text-xs">
+          <div class="flex justify-between border-b border-white/5 pb-3"><span class="text-slate-400">Wajah</span><span id="faceValue" class="text-slate-500">—</span></div>
+          <div class="flex justify-between border-b border-white/5 pb-3"><span class="text-slate-400">EAR rata-rata</span><span id="earValue" class="text-slate-500">—</span></div>
+          <div class="flex justify-between border-b border-white/5 pb-3"><span class="text-slate-400">Mata tertutup</span><span id="closedDuration" class="text-slate-500">0,0 dtk</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Peringatan sesi</span><span id="eventCount" class="text-slate-300">0</span></div>
+        </div>
+      </section>
+      <section class="rounded-2xl border border-white/10 bg-slate-900/80 p-5">
+        <div class="flex items-center gap-2"><i data-lucide="shield-check" class="h-4 w-4 text-emerald-300"></i><h2 class="text-sm font-semibold">Privasi & keselamatan</h2></div>
+        <ul class="mt-4 space-y-3 text-xs leading-5 text-slate-400"><li class="flex gap-2"><span class="text-emerald-400">•</span>Video diproses di browser dan tidak diunggah.</li><li class="flex gap-2"><span class="text-emerald-400">•</span>Matikan kamera setelah selesai menguji.</li><li class="flex gap-2"><span class="text-emerald-400">•</span>Prototipe akademik, bukan perangkat keselamatan bersertifikat.</li><li class="flex gap-2"><span class="text-emerald-400">•</span>Uji hanya saat kendaraan diam.</li></ul>
+      </section>
+    </aside>
+    </div>
+  </main>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

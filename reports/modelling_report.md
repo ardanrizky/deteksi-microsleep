@@ -6,6 +6,19 @@ Audit membaca citra train dan mencatat dimensi, kanal, berkas tak terbaca, dupli
 
 Tidak ada hasil frame, robustness, event, atau benchmark. Belum ada jumlah subjek atau durasi video negatif yang dapat dipakai untuk evaluasi. Sistem adalah prototipe riset, bukan alat keselamatan bersertifikat; kantuk yang diperagakan berbeda dari kantuk asli.
 
+## Hasil Baseline G3 pada Split Lokal
+
+Notebook 03 dijalankan ulang pada split lokal karena referensi hash split dari handoff tidak tersedia. Artefak hasil ada di [baseline_val.json](metrics/baseline_val.json); artefak sebelumnya disimpan sebagai [baseline sebelum split lokal](metrics/previous/baseline_val_pre_local_split.json). Cakupan FaceMesh adalah 713/713 train dan 143/143 validasi; tidak ada gambar yang dilewati. Holdout tidak dibaca.
+
+| Baseline mulut | AP validasi | Precision | Recall |
+|---|---:|---:|---:|
+| MAR | 0.997 | 0.959 | 1.000 |
+| Regresi logistik | 1.000 | 1.000 | 1.000 |
+| Random Forest | 1.000 | 1.000 | 1.000 |
+| MLP | 1.000 | 1.000 | 1.000 |
+
+Angka sangat tinggi ini hanya hasil validasi pada pseudo-grup dan split lokal baru; bukan bukti generalisasi atau independensi subjek. G3 `passed_with_notes`; baseline landmark mata tidak berlaku untuk crop mata tunggal.
+
 ## Pemeriksaan Gate
 
 | Gate | Status | Bukti atau prasyarat |

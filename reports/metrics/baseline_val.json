@@ -190,7 +190,7 @@
       ]
     },
     "logistic": {
-      "threshold": 0.6402462055527769,
+      "threshold": 0.6402462055527695,
       "threshold_rule": "recall_at_precision",
       "average_precision": 0.9999999999999998,
       "average_precision_ci95": [
@@ -236,7 +236,7 @@
       ]
     },
     "mlp": {
-      "threshold": 0.35284707908494795,
+      "threshold": 0.3528470790849482,
       "threshold_rule": "recall_at_precision",
       "average_precision": 0.9999999999999998,
       "average_precision_ci95": [
@@ -259,5 +259,5 @@
       ]
     }
   },
-  "metrics_note": "AP and CI over exploratory pseudo-groups; thresholds selected on val"
+  "metrics_note": "AP and CI over exploratory pseudo-groups; thresholds selected on val. Split is regenerated locally; reference split hash unavailable."
 }

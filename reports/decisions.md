@@ -42,3 +42,9 @@
 - Alternatif yang dipertimbangkan: Training demo dengan satu dataset dan split bawaan. Ditolak karena tidak memenuhi G1 dan D8.
 - Dampak: Notebook Colab lama dipertahankan sebagai prototipe, bukan jalur modelling resmi. Audit duplikat lintas dataset yang membutuhkan piksel holdout belum dilakukan; batas akses holdout di panduan harus dipertahankan saat audit dilanjutkan.
 - Dibuat oleh: agent.
+
+## 2026-11-30: Baseline G3 pada split lokal
+- Konteks: Referensi hash split dari handoff GitHub tidak tersedia. Notebook 02 membuat split baru lokal dan semua cek teknis G2 lulus.
+- Keputusan: Jalankan baseline geometri mulut hanya pada train/val split lokal; simpan baseline lama sebagai `reports/metrics/previous/baseline_val_pre_local_split.json` sebelum mengganti artefak aktif.
+- Dampak: G3 `passed_with_notes`; hasil validasi tidak diklaim sama dengan run sebelumnya atau independen per subjek. Holdout tidak dibaca. Hash split referensi tetap belum terverifikasi.
+- Dibuat oleh: manusia (persetujuan melanjutkan), agent (eksekusi).
