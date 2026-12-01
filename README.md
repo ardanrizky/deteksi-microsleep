@@ -1,4 +1,4 @@
-# Deteksi Kantuk (Microsleep) Pengemudi
+# DontBlink — Deteksi Kantuk (Microsleep) Pengemudi
 
 Proyek akhir mata kuliah **Praktikum Neuro Computing** - **Kelompok 7**.
 

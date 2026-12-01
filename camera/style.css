@@ -71,3 +71,37 @@ button:disabled { cursor: not-allowed; opacity: .48; }.camera-message { min-heig
 @media (max-width: 760px) { .camera-app-shell { width: calc(100% - 14px); margin: 7px auto; padding: 16px 14px 0; border-radius: 23px; }.topbar { gap: 9px; }.brand { min-width: 0; }.brand-mark { width: 36px; height: 36px; }.brand-copy strong { font-size: 11px; }.brand-copy small { font-size: 8px; }.top-actions { gap: 7px; }.camera-mode { padding: 7px 8px; font-size: 7px; }.clock-chip { display: none; }.back-link { padding: 8px 9px; }.main-nav { padding: 4px; }.nav-tab { padding: 9px 13px; font-size: 9px; }.camera-main { gap: 14px; padding-top: 28px; }.page-heading { align-items: flex-start; flex-direction: column; gap: 12px; }.heading-copy h1 { font-size: 28px; }.camera-status { display: none; }.camera-status-mobile { display: inline-flex; }.camera-layout { grid-template-columns: 1fr; gap: 12px; }.camera-frame { min-height: 260px; aspect-ratio: 4/3; border-radius: 21px; }.camera-sidebar { grid-template-columns: 1fr; }.surface-card { padding: 17px 16px; }.page-footer { margin-inline: -14px; } }
 @media (max-width: 420px) { .camera-app-shell { padding-inline: 11px; }.top-actions { gap: 5px; }.camera-mode { letter-spacing: .25px; }.back-link span { display: none; }.back-link { width: 32px; height: 32px; justify-content: center; padding: 0; }.main-nav { gap: 1px; }.nav-tab { padding: 8px 10px; font-size: 8px; }.heading-copy h1 { font-size: 25px; }.camera-frame { min-height: 230px; }.camera-controls { display: grid; grid-template-columns: 1fr 1fr; }.camera-controls button { padding-inline: 8px; font-size: 9px; }.preview-stamp { right: 12px; bottom: 19px; font-size: 6px; }.preview-state { left: 12px; bottom: 12px; padding: 8px; }.page-footer { margin-inline: -11px; } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* Keep the monitoring typography consistent with the dashboard. */
+body, button, input, select, textarea { font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.brand-copy strong { font-size: 14px; font-weight: 700; letter-spacing: -.45px; }
+.brand-copy small { font-size: 10px; }
+.nav-tab { font-size: 11px; }
+.camera-mode { font-size: 9px; font-weight: 700; letter-spacing: .35px; }
+.clock-chip { font-size: 10px; font-variant-numeric: tabular-nums; }
+.back-link { font-size: 11px; font-weight: 650; }
+.eyebrow, .section-kicker { color: #89899e; font-size: 10px; font-weight: 700; letter-spacing: .72px; }
+.heading-copy h1 { font-size: clamp(30px, 3.2vw, 38px); font-weight: 700; letter-spacing: -1.65px; }
+.heading-copy p { font-size: 13px; }
+.camera-status { font-size: 10px; font-weight: 600; }
+.camera-placeholder strong { font-size: 16px; font-weight: 650; }
+.camera-placeholder p { color: #b6b5c8; font-size: 12px; }
+.preview-state { font-size: 10px; }
+.preview-stamp { color: #c8c6da; font-size: 8px; font-weight: 700; letter-spacing: .45px; }
+.primary-button, .secondary-button { min-height: 44px; font-size: 12px; font-weight: 650; }
+.camera-message { color: #77788d; font-size: 11px; }
+.card-heading h2 { font-size: 16px; font-weight: 650; letter-spacing: -.35px; }
+.detection-label { font-size: 10px; font-weight: 700; letter-spacing: .35px; }
+.detection-detail { color: #68697e; font-size: 11px; }
+.metric-list > div { min-height: 41px; }
+.metric-list dt { color: #68697e; font-size: 11px; }
+.metric-list dt svg { width: 14px; height: 14px; color: #9189b4; }
+.metric-list dd { color: #414257; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.privacy-list { gap: 12px; }
+.privacy-list li { color: #68697e; font-size: 11px; }
+.privacy-list li svg { color: #278a65; }
+.privacy-foot { color: #777387; font-size: 10px; }
+.prototype-note { color: #85869a; font-size: 10px; }
+.page-footer { color: #89899d; font-size: 10px; }
+@media (max-width: 760px) { .heading-copy h1 { font-size: 28px; } }
+@media (max-width: 420px) { .heading-copy h1 { font-size: 25px; } }

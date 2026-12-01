@@ -78,9 +78,38 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     chart = new Chart(canvas, {
-      type: 'bar',
-      data: { labels: points.map(([key]) => key), datasets: [{ label: 'Event terdeteksi', data: points.map(([, count]) => count), backgroundColor: '#3b82f6', borderRadius: 6 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      type: 'line',
+      data: { labels: points.map(([key]) => key), datasets: [{
+        label: 'Event terdeteksi',
+        data: points.map(([, count]) => count),
+        borderColor: '#6c5ce7',
+        backgroundColor(context) {
+          const { chart: currentChart } = context;
+          const { ctx, chartArea } = currentChart;
+          if (!chartArea) return 'rgba(108, 92, 231, 0.16)';
+          const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+          gradient.addColorStop(0, 'rgba(108, 92, 231, 0.2)');
+          gradient.addColorStop(1, 'rgba(108, 92, 231, 0)');
+          return gradient;
+        },
+        fill: true,
+        tension: 0.38,
+        borderWidth: 2.5,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: '#6c5ce7',
+        pointBorderWidth: 2
+      }] },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, border: { display: false }, ticks: { color: '#9292a5', maxRotation: 0 } },
+          y: { beginAtZero: true, ticks: { precision: 0, color: '#9292a5', stepSize: 1 }, grid: { color: 'rgba(115, 113, 145, 0.12)' }, border: { display: false } }
+        }
+      }
     });
   }
 
