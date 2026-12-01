@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0c1f5a">
+  <title>DontBlink — Deteksi Dini Kantuk & Microsleep</title>
+  <link rel="icon" type="image/png" href="assets/dontblink-mark.png?v=2">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="landing.css?v=3">
+</head>
+<body>
+  <section class="hero" id="beranda">
+    <header class="hero-nav">
+      <a class="brand" href="index.html" aria-label="DontBlink Beranda">
+        <span class="brand-mark"><img src="assets/dontblink-mark-dark.png?v=1" alt="Logo DontBlink"></span>
+        <span class="brand-word">Dont<span class="brand-accent">Blink</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi beranda">
+        <a href="#cara-kerja">Cara Kerja</a>
+        <a href="dashboard/index.html">Dashboard</a>
+        <a href="camera/index.html">Kamera Deteksi</a>
+      </nav>
+
+      <a class="nav-cta" href="dashboard/index.html">Buka Dashboard</a>
+    </header>
+
+    <div class="hero-center">
+      <h1 class="hero-title">
+        <span class="title-bold">Tetap Terjaga.</span>
+        <span class="title-light">Jangan Terlelap.</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        Pemantauan dini indikasi <em>microsleep</em> melalui rasio mata (EAR) dan mulut (MAR) secara lokal di browser — cepat, privat, tanpa mengunggah video.
+      </p>
+
+      <div class="hero-capsule" role="group" aria-label="Aksi utama DontBlink">
+        <a class="capsule-secondary" href="dashboard/index.html">Lihat Dashboard</a>
+        <a class="capsule-primary" href="camera/index.html">
+          <span>Mulai Deteksi</span>
+          <span class="capsule-arrow" aria-hidden="true"><i data-lucide="arrow-right"></i></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-bottom">
+      <a class="scroll-cue" href="#cara-kerja" aria-label="Gulir ke cara kerja">
+        <i data-lucide="arrow-down" aria-hidden="true"></i>
+      </a>
+      <a class="learn-link" href="#cara-kerja">Pelajari alur</a>
+    </div>
+  </section>
+
+  <main class="landing-content">
+    <section class="section-wrap" id="cara-kerja" aria-labelledby="how-title">
+      <div class="section-head">
+        <h2 id="how-title">Bagaimana DontBlink bekerja</h2>
+        <p>Tiga tahap pemantauan real-time yang sepenuhnya berjalan di browser lokal Anda.</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-num">01</span>
+          <h3>Akses Kamera Lokal</h3>
+          <p>Kamera perangkat diakses langsung oleh browser memakai MediaPipe Face Landmarker. Tidak ada video yang direkam atau dikirim ke server.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">02</span>
+          <h3>Hitung Rasio EAR & MAR</h3>
+          <p>Sistem memantau keterbukaan kelopak mata (<em>Eye Aspect Ratio</em>) dan bukaan mulut (<em>Mouth Aspect Ratio</em>) secara berkelanjutan di tiap frame.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">03</span>
+          <h3>Peringatan & Riwayat Sesi</h3>
+          <p>Saat mata tertutup atau menguap melewati ambang durasi prototipe, alarm lokal berbunyi dan kejadian otomatis tersimpan di Dashboard.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <span>DontBlink · Praktikum Neuro Computing · Kelompok 7 · PENS 2026</span>
+  </footer>
+
+  <script>
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

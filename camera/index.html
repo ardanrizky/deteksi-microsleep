@@ -3,27 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f6fc">
+  <meta name="theme-color" content="#f1f5f9">
   <title>Kamera Deteksi Kantuk | DontBlink</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/png" href="../assets/dontblink-mark.png">
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <div class="camera-app-shell">
     <header class="topbar">
-      <a class="brand" href="../dashboard/index.html" aria-label="DontBlink, dashboard">
-        <span class="brand-mark"><i data-lucide="shield-check" aria-hidden="true"></i></span>
-        <span class="brand-copy"><strong>DontBlink</strong><small>Pemantau kantuk pengemudi</small></span>
+      <a class="brand" href="../index.html" aria-label="DontBlink, beranda">
+        <span class="brand-mark"><img src="../assets/dontblink-mark.png?v=2" alt="Logo DontBlink"></span>
+        <span class="brand-copy"><strong>Dont<span class="brand-accent">Blink</span></strong></span>
       </a>
       <nav class="main-nav" aria-label="Navigasi utama">
+        <a class="nav-tab" href="../index.html">Beranda</a>
         <a class="nav-tab" href="../dashboard/index.html">Ringkasan</a>
         <a class="nav-tab active" href="index.html" aria-current="page">Kamera Deteksi</a>
-        <a class="nav-tab" href="../dashboard/index.html#events">Log Kejadian</a>
-        <a class="nav-tab" href="../dashboard/index.html#fleet">Sesi Armada</a>
+        <a class="nav-tab" href="../dashboard/index.html#eventsPanel">Log Kejadian</a>
+        <a class="nav-tab" href="../dashboard/index.html#trendSection">Tren Grafik</a>
       </nav>
       <div class="top-actions">
         <span class="camera-mode"><span class="camera-mode-dot"></span> MODE LOKAL</span>
@@ -34,10 +35,14 @@
 
     <main class="camera-main">
       <section class="page-heading" aria-labelledby="page-title">
-        <div class="heading-copy">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> SESI PEMANTAUAN</div>
-          <h1 id="page-title">Kamera deteksi kantuk</h1>
-          <p>Prototipe lokal memakai landmark wajah untuk menghitung EAR (mata) dan MAR (mulut). Bukan inferensi CNN.</p>
+        <div class="heading-left">
+          <a class="back-circle" href="../dashboard/index.html" title="Kembali ke dashboard" aria-label="Kembali ke dashboard">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+          </a>
+          <div class="heading-copy">
+            <h1 id="page-title">Kamera Deteksi Kantuk</h1>
+            <p>Prototipe lokal memakai landmark wajah untuk menghitung EAR (mata) dan MAR (mulut). Bukan inferensi CNN.</p>
+          </div>
         </div>
         <span id="cameraStatus" class="camera-status"><span class="status-dot"></span>Kamera mati</span>
         <span id="cameraStatusMobile" class="camera-status camera-status-mobile"><span class="status-dot"></span>Kamera mati</span>
@@ -66,7 +71,13 @@
 
         <aside class="camera-sidebar">
           <section class="surface-card metrics-card" aria-labelledby="detection-title">
-            <div class="card-heading"><span class="card-icon icon-violet"><i data-lucide="activity" aria-hidden="true"></i></span><div><span class="section-kicker">PEMANTAUAN LOKAL</span><h2 id="detection-title">Status deteksi</h2></div></div>
+            <div class="card-heading">
+              <span class="card-icon icon-blue"><i data-lucide="activity" aria-hidden="true"></i></span>
+              <div>
+                <span class="section-kicker">PEMANTAUAN LOKAL</span>
+                <h2 id="detection-title">Status deteksi</h2>
+              </div>
+            </div>
             <div id="detectionPanel" class="detection-panel">
               <p id="detectionLabel" class="detection-label">Menunggu kamera</p>
               <p id="detectionDetail" class="detection-detail">Analisis EAR dan MAR berjalan lokal di browser. Ini hanya indikator prototipe, bukan diagnosis.</p>
@@ -82,7 +93,13 @@
           </section>
 
           <section class="surface-card privacy-card" aria-labelledby="privacy-title">
-            <div class="card-heading"><span class="card-icon icon-green"><i data-lucide="shield-check" aria-hidden="true"></i></span><div><span class="section-kicker">PENGGUNAAN BERTANGGUNG JAWAB</span><h2 id="privacy-title">Privasi & keselamatan</h2></div></div>
+            <div class="card-heading">
+              <span class="card-icon icon-green"><i data-lucide="shield-check" aria-hidden="true"></i></span>
+              <div>
+                <span class="section-kicker">PENGGUNAAN BERTANGGUNG JAWAB</span>
+                <h2 id="privacy-title">Privasi & keselamatan</h2>
+              </div>
+            </div>
             <ul class="privacy-list">
               <li><i data-lucide="check" aria-hidden="true"></i><span>Video diproses di browser dan tidak diunggah.</span></li>
               <li><i data-lucide="power" aria-hidden="true"></i><span>Matikan kamera setelah selesai menguji.</span></li>
@@ -93,9 +110,14 @@
           </section>
         </aside>
       </div>
-      <p class="prototype-note"><i data-lucide="shield-alert" aria-hidden="true"></i> Ambang EAR/MAR adalah heuristik prototipe, bukan hasil model terlatih atau diagnosis.</p>
+
+      <p class="prototype-note">
+        <i data-lucide="shield-alert" aria-hidden="true"></i>
+        <span>Ambang EAR/MAR adalah heuristik prototipe, bukan hasil model CNN terlatih atau diagnosis.</span>
+      </p>
     </main>
-    <footer class="page-footer">Proyek Praktikum Neuro Computing · Kelompok 7 · PENS 2026</footer>
+
+    <footer class="page-footer">DontBlink · Proyek Praktikum Neuro Computing · Kelompok 7 · PENS 2026</footer>
   </div>
   <script src="app.js" type="module"></script>
 </body>

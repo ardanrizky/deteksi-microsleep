@@ -3,120 +3,368 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f6fc">
+  <meta name="theme-color" content="#f1f5f9">
   <title>DontBlink | Dashboard Pemantau Kantuk Pengemudi</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/png" href="../assets/dontblink-mark.png">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
-<body class="min-h-screen antialiased">
+<body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="index.html" aria-label="DontBlink, dashboard">
-        <span class="brand-mark"><i data-lucide="shield-check" aria-hidden="true"></i></span>
-        <span class="brand-copy"><strong>DontBlink</strong><small>Pemantau kantuk pengemudi</small></span>
+      <a class="brand" href="../index.html" aria-label="DontBlink, beranda">
+        <span class="brand-mark"><img src="../assets/dontblink-mark.png?v=2" alt="Logo DontBlink"></span>
+        <span class="brand-copy"><strong>Dont<span class="brand-accent">Blink</span></strong></span>
       </a>
+
       <nav class="main-nav" aria-label="Navigasi utama">
+        <a class="nav-tab" href="../index.html">Beranda</a>
         <a class="nav-tab active" href="index.html" aria-current="page">Ringkasan</a>
         <a class="nav-tab" href="../camera/index.html">Kamera Deteksi</a>
-        <a class="nav-tab" href="#events">Log Kejadian</a>
-        <a class="nav-tab" href="#fleet">Sesi Armada</a>
-        <a class="nav-tab" href="#fleet">Pengaturan Unit</a>
+        <a class="nav-tab" href="#eventsPanel">Log Kejadian</a>
+        <a class="nav-tab" href="#trendSection">Tren Grafik</a>
       </nav>
+
       <div class="top-actions">
-        <div class="unit-chip"><i data-lucide="truck" aria-hidden="true"></i><span>Unit-01</span><small>(Anon-D7F3A)</small></div>
         <span class="online-pill"><span class="online-dot"></span><span id="dashboardStatus">Demo lokal</span></span>
-        <button class="icon-button notification-button" type="button" aria-label="Notifikasi"><i data-lucide="bell" aria-hidden="true"></i><span></span></button>
-        <button class="avatar-button" type="button" aria-label="Profil pengguna">AR</button>
+        <button id="refreshDashboard" class="icon-button" type="button" title="Segarkan data" aria-label="Segarkan data">
+          <i data-lucide="refresh-cw" aria-hidden="true"></i>
+        </button>
+        <button id="btnExportCsv" class="icon-button" type="button" title="Unduh log CSV" aria-label="Unduh log CSV">
+          <i data-lucide="download" aria-hidden="true"></i>
+        </button>
+        <div class="avatar-chip" title="Kelompok 7 · PENS" aria-label="Kelompok 7">K7</div>
       </div>
     </header>
 
     <main class="dashboard-main">
       <section class="page-heading" aria-labelledby="page-title">
-        <div class="heading-copy">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> FLEET OPERATIONS / OVERVIEW</div>
-          <h1 id="page-title">Ringkasan armada</h1>
-          <p>Pantau kewaspadaan pengemudi dan aktivitas deteksi dari sesi lokal.</p>
+        <div class="heading-left">
+          <div class="heading-copy">
+            <h1 id="page-title">Ringkasan Deteksi</h1>
+            <p>Pantau kewaspadaan pengemudi, indikasi mata tertutup, dan riwayat menguap dari sesi kamera lokal.</p>
+          </div>
         </div>
         <div class="heading-tools">
-          <div class="clock-card"><i data-lucide="clock-3" aria-hidden="true"></i><span id="liveClock">--:--:-- WIB</span></div>
-          <a class="primary-button" href="../camera/index.html"><i data-lucide="scan-eye" aria-hidden="true"></i> Buka kamera</a>
+          <div class="clock-pill" aria-label="Waktu saat ini">
+            <i data-lucide="clock-3" aria-hidden="true"></i>
+            <span id="liveClock">--:--:-- WIB</span>
+          </div>
+          <a class="primary-pill" href="../camera/index.html">
+            <i data-lucide="plus" aria-hidden="true"></i>
+            <span>Mulai Deteksi</span>
+          </a>
         </div>
       </section>
 
-      <section class="kpi-grid" aria-label="Ringkasan aktivitas">
+      <section class="kpi-grid" aria-label="Ringkasan metrik utama">
+        <!-- Card 1: Total Kejadian -->
         <article class="kpi-card">
-          <div class="kpi-top"><span class="kpi-label">Sesi hari ini</span><span class="kpi-icon icon-violet"><i data-lucide="route" aria-hidden="true"></i></span></div>
-          <div id="sessionCount" class="kpi-value">0 kejadian</div>
-          <div class="kpi-note"><span class="note-mark violet-mark"><i data-lucide="activity" aria-hidden="true"></i></span> Tersimpan di browser ini</div>
-          <div class="kpi-decoration session-decoration" aria-hidden="true"><i data-lucide="radio-tower"></i><span></span><span></span></div>
-        </article>
-        <article class="kpi-card kpi-alert">
-          <div class="kpi-top"><span class="kpi-label">Alarm mata tertutup</span><span class="kpi-icon icon-red"><i data-lucide="eye-off" aria-hidden="true"></i></span></div>
-          <div id="alertCount" class="kpi-value">0 kejadian</div>
-          <div class="kpi-note note-negative"><span class="note-mark red-mark"><i data-lucide="alert-triangle" aria-hidden="true"></i></span> Indikasi heuristik EAR</div>
-          <div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </article>
-        <article class="kpi-card">
-          <div class="kpi-top"><span class="kpi-label">Indikasi menguap</span><span class="kpi-icon icon-blue"><i data-lucide="wind" aria-hidden="true"></i></span></div>
-          <div id="yawnCount" class="kpi-value">0 menguap</div>
-          <div class="kpi-note"><span class="note-mark blue-mark"><i data-lucide="activity" aria-hidden="true"></i></span> Indikasi heuristik MAR</div>
-          <svg class="sparkline" viewBox="0 0 220 54" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6c5ce7" stop-opacity=".22"/><stop offset="1" stop-color="#6c5ce7" stop-opacity="0"/></linearGradient></defs><path class="spark-area" d="M0 47 C18 45 17 35 36 39 S54 32 69 34 S85 18 105 27 S125 30 142 18 S166 22 179 11 S203 14 220 2 V54 H0Z"/><path class="spark-line" d="M0 47 C18 45 17 35 36 39 S54 32 69 34 S85 18 105 27 S125 30 142 18 S166 22 179 11 S203 14 220 2"/><circle cx="36" cy="39" r="2.5"/><circle cx="69" cy="34" r="2.5"/><circle cx="105" cy="27" r="2.5"/><circle cx="142" cy="18" r="2.5"/><circle cx="179" cy="11" r="2.5"/><circle cx="220" cy="2" r="2.5"/></svg>
-        </article>
-        <article class="kpi-card camera-kpi">
-          <div class="kpi-top"><span class="kpi-label">Kamera unit</span><button class="kpi-icon icon-green icon-link" type="button" aria-label="Buka halaman kamera" onclick="window.location.href='../camera/index.html'"><i data-lucide="arrow-up-right" aria-hidden="true"></i></button></div>
-          <div id="cameraState" class="kpi-value">Tidak aktif</div>
-          <div class="kpi-note"><span class="note-mark green-mark"><i data-lucide="cpu" aria-hidden="true"></i></span> Status perangkat lokal</div>
-          <div class="camera-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </article>
-      </section>
-
-      <section class="insights-grid" aria-label="Grafik dan event terbaru">
-        <article class="surface-card chart-card">
-          <div class="section-heading">
-            <div><span class="section-kicker">AKTIVITAS SESI</span><h2>Tren deteksi</h2><p>Jumlah event dari sesi kamera lokal di browser ini</p></div>
-            <div class="chart-legend"><span><i class="legend-violet"></i> Event terdeteksi</span><span><i class="legend-line"></i> Per sesi</span></div>
+          <div class="kpi-head">
+            <span class="kpi-title">Total Kejadian</span>
+            <span class="kpi-badge badge-rose"><i data-lucide="alert-circle" aria-hidden="true"></i></span>
           </div>
-          <div class="chart-wrap"><canvas id="drowsinessChart" aria-label="Grafik event deteksi per sesi"></canvas></div>
-          <p id="chartEmpty" class="chart-empty">Grafik akan terisi setelah ada event dari sesi kamera.</p>
-          <div class="chart-footnote"><span><i data-lucide="info" aria-hidden="true"></i> Indikator berasal dari heuristik EAR/MAR, bukan model CNN.</span><span>Pembaruan otomatis</span></div>
-        </article>
-
-        <article class="surface-card events-card" id="events">
-          <div class="section-heading event-heading"><div><span class="section-kicker">LIVE MONITOR</span><h2>Event terbaru</h2><p>Aktivitas deteksi pada unit lokal</p></div><span class="live-badge"><i></i> Lokal</span></div>
-          <div id="eventList" class="event-list">
-            <p id="emptyEvents" class="empty-events">Belum ada event kamera. Mulai deteksi di halaman Kamera Deteksi.</p>
-            <div id="sampleEvents" class="sample-events">
-              <article class="event-card event-rose"><div class="event-top"><span class="status-badge badge-rose"><i data-lucide="eye-off" aria-hidden="true"></i> Level 2 · Microsleep</span><time>08:15 WIB</time></div><p>Mata terpejam selama 1.8 detik</p><div class="event-meta"><span>Confidence: 94.8%</span><button type="button" onclick="showDetail('Microsleep Terdeteksi', 'Mata terpejam beruntun 1.8 detik pada kecepatan 68 km/jam di Tol Cipali. Alarm kabin otomatis aktif.')">Lihat detail <i data-lucide="arrow-up-right" aria-hidden="true"></i></button></div></article>
-              <article class="event-card event-amber"><div class="event-top"><span class="status-badge badge-amber"><i data-lucide="wind" aria-hidden="true"></i> Level 1 · Menguap</span><time>08:02 WIB</time></div><p>Mulut terbuka lebar selama 1.6 detik</p><div class="event-meta"><span>Confidence: 91.2%</span><button type="button" onclick="showDetail('Peringatan Menguap', 'Terdeteksi menguap beruntun 1.6 detik. Peringatan lembut kabin berbunyi menyarankan istirahat.')">Lihat detail <i data-lucide="arrow-up-right" aria-hidden="true"></i></button></div></article>
-              <article class="event-card event-slate"><div class="event-top"><span class="status-badge badge-slate"><i data-lucide="scan-face" aria-hidden="true"></i> Wajah hilang</span><time>07:31 WIB</time></div><p>Wajah tidak menghadap kamera (&gt;3 dtk)</p><div class="event-meta"><span>Status: kamera terhalang / menoleh</span><button type="button" onclick="showDetail('Wajah Hilang', 'Wajah pengemudi menoleh keluar jangkauan sudut pandang kamera MediaPipe selama lebih dari 3 detik.')">Lihat detail <i data-lucide="arrow-up-right" aria-hidden="true"></i></button></div></article>
-              <article class="event-card event-rose"><div class="event-top"><span class="status-badge badge-rose"><i data-lucide="eye-off" aria-hidden="true"></i> Level 2 · Microsleep</span><time>06:45 WIB</time></div><p>Mata terpejam selama 2.1 detik</p><div class="event-meta"><span>Confidence: 96.1%</span><button type="button" onclick="showDetail('Microsleep Terdeteksi', 'Mata terpejam 2.1 detik. Alarm keras kabin menyala dan pengemudi segera merespons membuka mata.')">Lihat detail <i data-lucide="arrow-up-right" aria-hidden="true"></i></button></div></article>
+          <div id="sessionCount" class="kpi-number">0 kejadian</div>
+          <p class="kpi-sub">
+            <span class="trend-up"><i data-lucide="database" aria-hidden="true"></i> Tersimpan di browser lokal</span>
+          </p>
+          <div class="kpi-visual visual-summary" aria-hidden="true">
+            <div class="summary-strip">
+              <div class="strip-item">
+                <span>Mode</span>
+                <strong>Heuristik</strong>
+              </div>
+              <div class="strip-divider"></div>
+              <div class="strip-item">
+                <span>Privasi</span>
+                <strong>On-Device</strong>
+              </div>
+              <div class="strip-divider"></div>
+              <div class="strip-item">
+                <span>Model</span>
+                <strong>EAR + MAR</strong>
+              </div>
             </div>
           </div>
         </article>
+
+        <!-- Card 2: Alarm Mata Tertutup (Bar chart visual like reference Card 2) -->
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Alarm Mata Tertutup</span>
+            <span class="kpi-badge badge-violet"><i data-lucide="eye-off" aria-hidden="true"></i></span>
+          </div>
+          <div id="alertCount" class="kpi-number">0 kejadian</div>
+          <p class="kpi-sub">
+            <span class="trend-violet"><i data-lucide="activity" aria-hidden="true"></i> Indikasi rasio EAR mata</span>
+          </p>
+          <div class="kpi-visual visual-bars" id="kpiBarVisual" aria-hidden="true">
+            <div class="vbar"><span style="height:26%"></span><small>S1</small></div>
+            <div class="vbar"><span style="height:44%"></span><small>S2</small></div>
+            <div class="vbar"><span style="height:64%"></span><small>S3</small></div>
+            <div class="vbar"><span style="height:52%"></span><small>S4</small></div>
+            <div class="vbar"><span style="height:74%"></span><small>S5</small></div>
+            <div class="vbar"><span style="height:84%"></span><small>S6</small></div>
+            <div class="vbar active"><span style="height:96%"></span><small>Now</small></div>
+          </div>
+        </article>
+
+        <!-- Card 3: Indikasi Menguap (Full-width sparkline like reference Card 3) -->
+        <article class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Indikasi Menguap</span>
+            <span class="kpi-badge badge-teal"><i data-lucide="wind" aria-hidden="true"></i></span>
+          </div>
+          <div id="yawnCount" class="kpi-number">0 menguap</div>
+          <p class="kpi-sub">
+            <span class="trend-teal"><i data-lucide="trending-up" aria-hidden="true"></i> Indikasi rasio MAR mulut</span>
+          </p>
+          <div class="kpi-visual visual-spark" aria-hidden="true">
+            <svg viewBox="0 0 260 72" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="sparkAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0284c7" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path class="spark-fill" d="M4 64 L36 52 L70 38 L108 38 L142 28 L178 26 L216 14 L256 6 L256 72 L4 72 Z"/>
+              <path class="spark-stroke" d="M4 64 L36 52 L70 38 L108 38 L142 28 L178 26 L216 14 L256 6"/>
+              <circle cx="36" cy="52" r="3.5"/>
+              <circle cx="70" cy="38" r="3.5"/>
+              <circle cx="108" cy="38" r="3.5"/>
+              <circle cx="142" cy="28" r="3.5"/>
+              <circle cx="178" cy="26" r="3.5"/>
+              <circle cx="216" cy="14" r="3.5"/>
+              <circle cx="246" cy="8" r="3.5"/>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Card 4: Status Kamera & Sensor (Like "Available for Instant Payout" in reference) -->
+        <article class="kpi-card kpi-card-camera">
+          <div class="kpi-head">
+            <span class="kpi-title">Status Kamera Unit</span>
+            <div class="kpi-head-actions">
+              <span class="kpi-badge badge-emerald"><i data-lucide="video" aria-hidden="true"></i></span>
+              <a class="circle-jump" href="../camera/index.html" title="Buka kamera" aria-label="Buka kamera">
+                <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+          <div class="camera-state-row">
+            <div id="cameraState" class="kpi-number">Tidak aktif</div>
+            <span class="mode-tag">Lokal</span>
+          </div>
+          <div class="sensor-tiles">
+            <div class="sensor-tile">
+              <span class="tile-code">EAR</span>
+              <strong>Mata</strong>
+            </div>
+            <div class="sensor-tile sensor-tile-active">
+              <span class="tile-code">MAR</span>
+              <strong>Mulut</strong>
+            </div>
+            <div class="sensor-tile">
+              <span class="tile-code">FPS</span>
+              <strong>Browser</strong>
+            </div>
+            <a class="dark-pill-cta" href="../camera/index.html">Buka kamera</a>
+          </div>
+        </article>
       </section>
 
-      <section class="fleet-panel" id="fleet" aria-labelledby="fleet-title">
-        <div class="fleet-heading"><div><span class="section-kicker">PERANGKAT TERDAFTAR</span><h2 id="fleet-title">Status perangkat armada</h2><p>Status simulasi; perangkat tidak terhubung ke server armada.</p></div><div class="fleet-actions"><button id="btnExportCsv" class="secondary-button"><i data-lucide="download" aria-hidden="true"></i> Unduh log CSV</button><button id="refreshDashboard" class="light-button"><i data-lucide="refresh-cw" aria-hidden="true"></i> Segarkan data</button></div></div>
-        <div class="table-scroll"><table class="fleet-table"><thead><tr><th>ID UNIT</th><th>PENGEMUDI</th><th>STATUS PERANGKAT</th><th>SINYAL / HEARTBEAT</th><th>MODEL INFERENSI</th><th class="align-right">AKSI</th></tr></thead><tbody>
-          <tr><td><span class="unit-name"><i data-lucide="truck" aria-hidden="true"></i>Unit-01</span></td><td>Anon-D7F3A <span class="table-muted">(Shift Pagi)</span></td><td><span class="device-status status-online"><i></i> Aktif</span></td><td class="signal-good">5 detik lalu <span class="table-muted">· Kuat</span></td><td>Landmark EAR/MAR <span class="table-muted">(prototipe)</span></td><td class="align-right"><button class="table-action" type="button" onclick="alert('Unit-01 sedang berjalan normal di rute KM 114.')">Kelola</button></td></tr>
-          <tr><td><span class="unit-name"><i data-lucide="truck" aria-hidden="true"></i>Unit-02</span></td><td>Anon-B4C12 <span class="table-muted">(Pool Depo)</span></td><td><span class="device-status status-idle"><i></i> Nonaktif</span></td><td class="table-muted">Selesai shift kerja</td><td>Landmark EAR/MAR <span class="table-muted">(prototipe)</span></td><td class="align-right"><button class="table-action" type="button" onclick="alert('Unit-02 parkir di depo pusat.')">Riwayat</button></td></tr>
-          <tr><td><span class="unit-name"><i data-lucide="truck" aria-hidden="true"></i>Unit-03</span></td><td>Anon-K9X88 <span class="table-muted">(Rute Tol)</span></td><td><span class="device-status status-warning"><i></i> Terputus</span></td><td class="signal-warning">14 menit lalu <span class="table-muted">· Sinyal hilang</span></td><td>Landmark EAR/MAR <span class="table-muted">(prototipe)</span></td><td class="align-right"><button class="table-action warning-action" type="button" onclick="alert('Buffer lokal unit-03 aktif menyimpan data offline.')">Cek buffer</button></td></tr>
-        </tbody></table></div>
-        <div class="fleet-foot"><span><span class="online-dot"></span> 1 unit aktif dari 3 unit</span><span>Data simulasi perangkat</span></div>
+      <!-- Filter Bar (Matches "Active filters" row in reference) -->
+      <section class="filter-bar" aria-label="Filter riwayat kejadian">
+        <div class="filter-label">
+          <span>Filter aktif</span>
+          <span id="activeFilterCount" class="filter-badge">0</span>
+        </div>
+        <div class="filter-controls">
+          <div class="select-wrap">
+            <select id="filterType" aria-label="Filter tipe kejadian">
+              <option value="all">Semua kejadian</option>
+              <option value="eyes_closed">Mata tertutup (EAR)</option>
+              <option value="yawn">Menguap (MAR)</option>
+            </select>
+            <i data-lucide="chevron-down" aria-hidden="true"></i>
+          </div>
+          <div class="select-wrap">
+            <select id="filterSort" aria-label="Urutkan kejadian">
+              <option value="newest">Terbaru dulu</option>
+              <option value="longest">Durasi terlama</option>
+              <option value="oldest">Terlama dulu</option>
+            </select>
+            <i data-lucide="chevron-down" aria-hidden="true"></i>
+          </div>
+          <div class="search-wrap">
+            <input id="filterSearch" type="search" placeholder="Cari tipe, durasi, atau waktu..." aria-label="Cari riwayat kejadian">
+            <i data-lucide="search" aria-hidden="true"></i>
+          </div>
+          <button id="clearFilters" class="reset-filter-btn" type="button" hidden>Reset</button>
+        </div>
       </section>
-      <p class="prototype-note"><i data-lucide="shield-alert" aria-hidden="true"></i> Prototipe riset berbasis heuristik; bukan alat keselamatan atau diagnosis.</p>
+
+      <!-- Signature Dark Master-Detail Panel (Matches bottom dark panel + white tab notch + purple detail card) -->
+      <section class="master-panel" id="eventsPanel" aria-label="Daftar dan detail kejadian kantuk">
+        <!-- Top center cutout tab notch -->
+        <div class="panel-notch" role="tablist" aria-label="Filter cepat kategori kejadian">
+          <button class="notch-tab active" type="button" role="tab" aria-selected="true" data-tab="all">
+            <span>Semua</span>
+            <span id="tabCountAll" class="notch-count">0</span>
+          </button>
+          <button class="notch-tab" type="button" role="tab" aria-selected="false" data-tab="yawn">
+            <span>Menguap</span>
+            <span id="tabCountYawn" class="notch-count">0</span>
+          </button>
+          <button class="notch-tab" type="button" role="tab" aria-selected="false" data-tab="eyes_closed">
+            <span>Mata Tertutup</span>
+            <span id="tabCountClosed" class="notch-count">0</span>
+          </button>
+        </div>
+
+        <div class="master-body">
+          <!-- Left: Scrollable Event List -->
+          <div class="master-list-col">
+            <div class="master-col-head">
+              <h2 id="listHeading">Riwayat Kejadian</h2>
+              <span id="dataSourcePill" class="source-pill">Simulasi preview</span>
+            </div>
+            <div id="eventList" class="master-list" role="listbox" aria-label="Daftar kejadian deteksi"></div>
+            <div id="emptyEvents" class="master-empty" hidden>
+              <i data-lucide="inbox" aria-hidden="true"></i>
+              <p>Tidak ada kejadian yang cocok dengan filter saat ini.</p>
+              <button id="emptyResetBtn" class="empty-action-btn" type="button">Tampilkan semua</button>
+            </div>
+          </div>
+
+          <!-- Right: Vibrant Purple Detail Card -->
+          <div class="master-detail-col">
+            <div class="detail-top-tools">
+              <span class="detail-caption">Detail Inspeksi Sesi</span>
+              <div class="detail-icon-group">
+                <button id="detailExportBtn" class="dark-icon-btn" type="button" title="Unduh CSV" aria-label="Unduh CSV">
+                  <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+                </button>
+                <button id="detailRefreshBtn" class="dark-icon-btn" type="button" title="Segarkan data" aria-label="Segarkan data">
+                  <i data-lucide="rotate-cw" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <article class="purple-detail-card" aria-live="polite">
+              <div class="purple-head">
+                <div class="purple-meta-group">
+                  <span class="purple-label">Detail kejadian</span>
+                  <div class="purple-id-row">
+                    <strong id="detailCode">#EVT-001</strong>
+                    <span id="detailBadge" class="purple-pill-badge">Mata Tertutup</span>
+                  </div>
+                </div>
+                <div class="purple-meta-group">
+                  <span class="purple-label">Metode sensor</span>
+                  <strong id="detailMethod" class="purple-meta-val">Heuristik EAR</strong>
+                </div>
+                <div class="purple-meta-group">
+                  <span class="purple-label">Unit & status</span>
+                  <div class="unit-mini">
+                    <span class="unit-avatar">U1</span>
+                    <div>
+                      <strong id="detailUnit">Unit-01 (Lokal)</strong>
+                      <small id="detailSource">Browser · On-device</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="purple-tiles">
+                <div class="glass-tile">
+                  <div class="tile-top">
+                    <strong id="detailDuration">1.8 dtk</strong>
+                    <i data-lucide="timer" aria-hidden="true"></i>
+                  </div>
+                  <span>Durasi Terdeteksi</span>
+                </div>
+                <div class="glass-tile">
+                  <div class="tile-top">
+                    <strong id="detailScore">0.184</strong>
+                    <i data-lucide="gauge" aria-hidden="true"></i>
+                  </div>
+                  <span id="detailScoreLabel">Skor Geometri EAR</span>
+                </div>
+                <div class="glass-tile">
+                  <div class="tile-top">
+                    <strong id="detailTime">08:15 WIB</strong>
+                    <i data-lucide="clock" aria-hidden="true"></i>
+                  </div>
+                  <span>Waktu Tercatat</span>
+                </div>
+                <a class="glass-tile glass-tile-dashed" href="../camera/index.html">
+                  <i data-lucide="plus" aria-hidden="true"></i>
+                  <span>Uji Kamera</span>
+                </a>
+              </div>
+
+              <p id="detailDescription" class="purple-desc">
+                Mata tertutup berkelanjutan terdeteksi dengan rasio EAR. Indikator ini bersifat heuristik prototipe, bukan inferensi CNN atau diagnosis.
+              </p>
+
+              <div class="purple-foot">
+                <div class="purple-totals">
+                  <div>
+                    <span>Total Sesi</span>
+                    <strong id="footTotal">0 event</strong>
+                  </div>
+                  <div>
+                    <span>Mata Tertutup</span>
+                    <strong id="footClosed">0</strong>
+                  </div>
+                  <div>
+                    <span>Menguap</span>
+                    <strong id="footYawn">0</strong>
+                  </div>
+                </div>
+                <div class="purple-actions">
+                  <button id="footExportBtn" class="purple-circle-btn" type="button" title="Unduh log CSV" aria-label="Unduh log CSV">
+                    <i data-lucide="download" aria-hidden="true"></i>
+                  </button>
+                  <a class="white-pill-cta" href="../camera/index.html">Buka Kamera</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Real Trend Chart Section (Kept clean below the master panel) -->
+      <section class="trend-card" id="trendSection" aria-labelledby="trend-title">
+        <div class="trend-head">
+          <div>
+            <h2 id="trend-title">Tren Kejadian per Menit</h2>
+            <p>Visualisasi jumlah indikasi kantuk yang terekam pada sesi kamera lokal browser ini.</p>
+          </div>
+          <div class="trend-legend">
+            <span><i class="dot-violet"></i> Kejadian terdeteksi</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="drowsinessChart" aria-label="Grafik tren deteksi per menit"></canvas>
+        </div>
+        <p id="chartEmpty" class="chart-empty">Belum ada data sesi kamera. Buka halaman Kamera Deteksi untuk mulai merekam grafik lokal.</p>
+      </section>
+
+      <p class="prototype-note">
+        <i data-lucide="shield-alert" aria-hidden="true"></i>
+        <span>Prototipe akademik berbasis heuristik EAR/MAR di browser; bukan hasil model CNN terlatih, diagnosis medis, atau perangkat keselamatan bersertifikat.</span>
+      </p>
     </main>
-    <footer class="page-footer">Proyek Praktikum Neuro Computing · Kelompok 7 · PENS 2026</footer>
+
+    <footer class="page-footer">DontBlink · Proyek Praktikum Neuro Computing · Kelompok 7 · PENS 2026</footer>
   </div>
 
-  <div id="detailModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card"><div class="modal-heading"><div><span class="section-kicker">EVENT DETAIL</span><h3 id="modalTitle">Detail Insiden</h3></div><button type="button" onclick="closeModal()" aria-label="Tutup dialog" class="icon-button"><i data-lucide="x" aria-hidden="true"></i></button></div><p id="modalBody">Deskripsi kejadian.</p><div class="modal-actions"><button type="button" onclick="closeModal()" class="primary-button">Tutup</button></div></div>
-  </div>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>
