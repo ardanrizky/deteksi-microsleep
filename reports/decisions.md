@@ -1,5 +1,43 @@
 # Keputusan Modelling
 
+## 2026-12-01: Implementasi CNN G4 (kode siap, belum dijalankan pada data asli)
+- Konteks: Pengguna meminta CNN mata dan mulut. Workspace belum berisi dataset, `face_landmarker.task`, manifest, cache crop, maupun `split_v1.json`, dan Python 3.12 belum terpasang. Kode diuji dengan data sintetis di proyek tiruan, di luar repositori.
+- Keputusan: Tambah `shared/cnn.py`, `shared/augment.py`, `notebooks/04_training_cnn_mata.ipynb`, `notebooks/05_training_cnn_mulut.ipynb`, dan `tests/test_cnn.py`. `load_split(..., raw=True)` mengembalikan crop uint8 agar augmentasi fotometrik terjadi sebelum `normalize()`; penjaga holdout tidak berubah. `load_groups` mengambil pseudo-grup dari manifest untuk bootstrap CI.
+- Dampak: Tidak ada angka CNN. G4 belum dijalankan. Holdout tidak dibuka.
+- Dibuat oleh: agent.
+
+## 2026-12-01: Desain kontrol label teracak (ditetapkan sebelum data asli)
+- Konteks: Uji sintetis menunjukkan bahwa kriteria "AP validasi mendekati prevalensi" tidak bisa dipakai. Dengan label acak pada data yang mudah dipisahkan, AP per seed berkisar antara 0,32 dan 1,00 tanpa kebocoran, karena AP berbasis peringkat memperbesar offset acak per kelas. Permutasi biasa juga menyisakan korelasi kebetulan dengan label asli.
+- Keputusan: Label diacak seimbang 50/50 di dalam setiap kelas asli (korelasi tepat nol). Statistik uji adalah selisih rata-rata probabilitas validasi antara kelas positif dan negatif. Lulus jika |selisih| < 0,25 di seed 42, 43, dan 44, dan kontrol positif berlabel asli dengan anggaran sama mencapai ≥ 0,50. AP hanya dilaporkan. Uji z dengan SE berbasis grup ditolak karena satu kelas bisa berbagi satu offset acak (null sintetis mencapai |selisih| 0,10 dengan z 6).
+- Alternatif yang dipertimbangkan: Margin AP 0,10. Margin selisih 0,10 tanpa kontrol positif. Uji z dengan SE pseudo-grup.
+- Dampak: Cek ini hanya mendeteksi bug jalur label. Kebocoran near-duplicate tidak terdeteksi karena label tetangganya juga acak, begitu pula jalan pintas metadata. Keduanya tetap ditangani audit pHash dan pembanding metadata.
+- Dibuat oleh: agent.
+
+## 2026-12-01: Overfit subset diukur dalam mode inferensi; BatchNorm momentum 0,9
+- Konteks: Pada uji sintetis, akurasi latih per batch mencapai 1,0, sedangkan akurasi mode inferensi pada sampel yang sama masih 0,5. Kontrol positif berlabel asli juga hanya memberi selisih probabilitas 0,004. Penyebabnya, statistik bergerak BatchNorm dengan momentum default Keras 0,99 belum konvergen, sedangkan data ini hanya memberi sekitar 11–14 langkah per epoch.
+- Keputusan: Momentum BatchNorm 0,9 (setara default PyTorch). Kriteria overfit 64 sampel memakai akurasi mode inferensi ≥ 0,99 dalam ≤ 200 langkah, yang lebih ketat daripada metrik per batch.
+- Dampak: Kontrol positif sintetis naik ke sekitar 0,99, dan overfit lulus di langkah 50 pada mode inferensi. Arsitektur lain tetap sesuai Lampiran A.
+- Dibuat oleh: agent.
+
+## 2026-12-01: Tangga eksperimen, seleksi, dan promosi
+- Keputusan: Tangga greedy satu faktor dengan seed 42: E1, lalu E2 (standardisasi per gambar), E4 (augmentasi off/light/default/strong), E5 (filter), E6 (dropout), E7 (lr). Jika seri, konfigurasi saat ini dipertahankan, atau dipilih yang parameternya paling sedikit. Dua konfigurasi teratas diulang dengan seed 43 dan 44, lalu dipilih dengan aturan bab 8 (margin 0,01 jika SE nol). Anggaran sekitar 17 run per task, termasuk kurva pembelajaran 25/50/75%.
+- E1 mulut memakai filter (8,16,32), dropout 0,5, dan augmentasi `strong`, sesuai bab 6.5 (model lebih kecil, regularisasi dan variasi skala/translasi lebih kuat).
+- Tidak dijalankan: E3 (input 48/96) karena butuh cache crop ukuran lain, dan resize dari cache 64 akan berbeda dari `preprocess_roi` saat runtime. E8 (bobot sel domain-label) karena tiap task hanya punya satu domain. E9 MobileNetV2 (opsional). Grad-CAM belum dibuat.
+- Kalibrasi: temperature scaling di validasi hanya dipakai jika ECE turun. Threshold dipilih pada probabilitas terkalibrasi (`threshold_applies_to` di metadata). `per_image_norm` disimpan di metadata karena E2 bisa memilih nilai `false`, dan pembungkus runtime harus mengikutinya.
+- Promosi menolak menimpa `models/<task>_cnn_v1/model.keras`. Untuk menjalankan ulang notebook dari awal, versi lama harus dipindahkan dulu secara sadar. Run eksperimen tidak pernah ditimpa (ID berakhiran `-2`, `-3`).
+- Dibuat oleh: agent.
+
+## 2026-12-01: Aset Face Landmarker lokal
+- Konteks: `data/interim/face_landmarker.task` dipasang manual oleh pengguna dari sumber resmi MediaPipe (tidak dilacak Git).
+- Keputusan: Catat ukuran 3.758.596 byte dan SHA-256 `64184E229B263107BC2B804C6625DB1341FF2BB731874B0BCC2FE6544E0BC9FF` sebagai acuan. Lisensi model belum diverifikasi dan bukan izin distribusi.
+- Dampak: Notebook 01 (cakupan FaceMesh), 03, dan ekstraksi crop mulut di notebook 02 kini bisa dijalankan begitu Python 3.12 tersedia.
+- Dibuat oleh: manusia (unduhan), agent (pencatatan hash).
+
+## 2026-12-01: Tinjauan pHash jarak 4 menjadi syarat training mulut
+- Keputusan: Notebook 05 menghitung ulang tetangga train terdekat untuk setiap gambar validasi mulut dari kolom `phash`. Lembar perbandingan disimpan di `data/interim/phash4_review/` (tidak dilacak Git, tidak ditampilkan di notebook). Notebook berhenti sebelum tangga eksperimen sampai `human_verdict` di `reports/metrics/phash4_review_mouth.json` berisi `no_session_crossing`. Jika berisi `session_crossing`, buat `split_v2` dan ulangi G3.
+- Dampak: G4 mulut tidak bisa lulus tanpa keputusan manusia atas risiko utama di AGENTS.md.
+- Dibuat oleh: agent.
+
 ## Persetujuan ambang kandidat Bab 3
 - Keputusan pengguna: Ambang kandidat Bab 3 disetujui tanpa perubahan untuk sesi satu dataset. Ambang uji eksternal tidak berlaku.
 - Dampak: G2 lulus dengan catatan. Ambang dikunci di `reports/metrics/thresholds_v1.json`; jangan menyetelnya setelah melihat holdout.

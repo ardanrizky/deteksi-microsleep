@@ -23,13 +23,75 @@ def apply_g2_approval(audit, metrics):
     return audit
 
 
-def load_split(task, split, project=Path(".")):
+def load_split(task, split, project=Path("."), *, raw=False):
+    """Load cached crops. raw=True returns uint8 (N,64,64) for train-time augmentation before normalize()."""
     if task not in {"eye", "mouth"} or split not in {"train", "val", "test", "external"}:
         raise ValueError("Invalid task or split")
     if split in {"test", "external"} and os.environ.get("MSD_ALLOW_TEST") != "1":
         raise PermissionError("Holdout access is restricted to notebook 06")
     with np.load(project / "data/interim" / f"crops_{task}_{split}.npz", allow_pickle=False) as data:
-        return dict(images=normalize(data["images"]), labels=data["labels"], image_ids=data["image_ids"])
+        images = data["images"] if raw else normalize(data["images"])
+        return dict(images=images, labels=data["labels"], image_ids=data["image_ids"])
+
+
+def load_groups(image_ids, project=Path(".")):
+    """Map image_id -> group_id from the G2 manifest; every id must be present and active."""
+    manifest = pd.read_csv(project / "data/processed/manifest.csv", usecols=["image_id", "group_id", "exclude_reason"])
+    lookup = manifest.loc[manifest.exclude_reason.isna()].set_index("image_id").group_id
+    missing = [image_id for image_id in image_ids if image_id not in lookup.index]
+    if missing:
+        raise KeyError(f"{len(missing)} image_id tidak ada di manifest aktif, contoh: {missing[:3]}")
+    return lookup.loc[list(image_ids)].astype(str).to_numpy()
+
+
+def phash_cross_pairs(project, task, *, max_distance=4, splits=("val", "train")):
+    """Nearest train neighbour by pHash Hamming distance for each val image (train/val only, no pixels read)."""
+    manifest = pd.read_csv(project / "data/processed/manifest.csv", dtype={"phash": str})
+    active = manifest[manifest.exclude_reason.isna() & manifest.task.eq(task)]
+    query, pool = (active[active.split.eq(split)] for split in splits)
+    pool_hash = np.array([int(value, 16) for value in pool.phash], dtype=np.uint64)
+    rows = []
+    for row in query.itertuples():
+        xor = pool_hash ^ np.uint64(int(row.phash, 16))
+        distances = np.array([bin(int(value)).count("1") for value in xor])
+        nearest = int(distances.argmin())
+        if distances[nearest] <= max_distance:
+            match = pool.iloc[nearest]
+            rows.append(dict(val_image_id=row.image_id, val_path=row.rel_path, val_label=int(row.label),
+                             val_group=row.group_id, train_image_id=match.image_id, train_path=match.rel_path,
+                             train_label=int(match.label), train_group=match.group_id,
+                             distance=int(distances[nearest])))
+    return pd.DataFrame(rows), len(query)
+
+
+def save_pair_grids(project, pairs, out_dir, *, per_sheet=12):
+    """Write side-by-side val|train sheets to an untracked folder for human review. Returns sheet paths."""
+    import cv2
+
+    raw = project / "data/raw"
+    train_root = (raw / "kaggle/dataset_new/train").resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sheets = []
+    for start in range(0, len(pairs), per_sheet):
+        tiles = []
+        for row in pairs.iloc[start:start + per_sheet].itertuples():
+            pair = []
+            for rel in (row.val_path, row.train_path):
+                path = (raw / rel).resolve()
+                if not path.is_relative_to(train_root):
+                    raise PermissionError(f"Path di luar pool train: {rel}")
+                pair.append(cv2.resize(read_image(path), (240, 180)))
+            tile = np.hstack(pair)
+            text = f"d={row.distance} val:{row.val_label} train:{row.train_label}"
+            cv2.putText(tile, text, (5, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 2)
+            tiles.append(tile)
+        while len(tiles) % 3:
+            tiles.append(np.zeros_like(tiles[0]))
+        sheet = np.vstack([np.hstack(tiles[i:i + 3]) for i in range(0, len(tiles), 3)])
+        path = out_dir / f"pairs_{start // per_sheet:02d}.jpg"
+        cv2.imwrite(str(path), sheet)
+        sheets.append(path)
+    return sheets
 
 
 def train_diagnostics(active, seed=42):
