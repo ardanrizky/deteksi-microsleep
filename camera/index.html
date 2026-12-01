@@ -25,11 +25,11 @@
 
   <main class="mx-auto max-w-7xl px-5 py-8">
     <div class="mb-4 hidden flex-wrap items-end justify-between gap-3 lg:flex">
-      <div><p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Sesi pemantauan</p><h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Kamera deteksi kantuk</h1><p class="mt-2 max-w-xl text-sm text-slate-400">Prototipe lokal memakai landmark wajah dan rasio mata (EAR). Model CNN terlatih belum tersedia.</p></div>
+      <div><p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Sesi pemantauan</p><h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Kamera deteksi kantuk</h1><p class="mt-2 max-w-xl text-sm text-slate-400">Prototipe lokal memakai landmark wajah untuk menghitung EAR (mata) dan MAR (mulut). Bukan inferensi CNN.</p></div>
       <span id="cameraStatus" class="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300"><span class="h-2 w-2 rounded-full bg-slate-500"></span>Kamera mati</span>
     </div>
     <div class="mb-4 flex flex-wrap items-end justify-between gap-3 lg:hidden">
-      <div><p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Sesi pemantauan</p><h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Kamera deteksi kantuk</h1><p class="mt-2 max-w-xl text-sm text-slate-400">Prototipe lokal memakai landmark wajah dan rasio mata (EAR). Model CNN terlatih belum tersedia.</p></div>
+      <div><p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Sesi pemantauan</p><h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Kamera deteksi kantuk</h1><p class="mt-2 max-w-xl text-sm text-slate-400">Prototipe lokal memakai landmark wajah untuk menghitung EAR (mata) dan MAR (mulut). Bukan inferensi CNN.</p></div>
       <span id="cameraStatusMobile" class="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300"><span class="h-2 w-2 rounded-full bg-slate-500"></span>Kamera mati</span>
     </div>
     <div class="grid items-start gap-6 lg:grid-cols-[1.55fr_0.8fr]">
@@ -64,7 +64,9 @@
         <div class="mt-4 space-y-3 text-xs">
           <div class="flex justify-between border-b border-white/5 pb-3"><span class="text-slate-400">Wajah</span><span id="faceValue" class="text-slate-500">—</span></div>
           <div class="flex justify-between border-b border-white/5 pb-3"><span class="text-slate-400">EAR rata-rata</span><span id="earValue" class="text-slate-500">—</span></div>
-          <div class="flex justify-between border-b border-white/5 pb-3"><span class="text-slate-400">Mata tertutup</span><span id="closedDuration" class="text-slate-500">0,0 dtk</span></div>
+          <div class="flex justify-between border-b border-white/5 pb-3"><span class="text-slate-400">MAR mulut</span><span id="marValue" class="text-slate-500">—</span></div>
+          <div class="flex justify-between border-b border-white/5 pb-3"><span class="text-slate-400">Durasi mata tertutup</span><span id="closedDuration" class="text-slate-500">0,0 dtk</span></div>
+          <div class="flex justify-between border-b border-white/5 pb-3"><span class="text-slate-400">Durasi mulut terbuka</span><span id="yawnDuration" class="text-slate-500">0,0 dtk</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Peringatan sesi</span><span id="eventCount" class="text-slate-300">0</span></div>
         </div>
       </section>

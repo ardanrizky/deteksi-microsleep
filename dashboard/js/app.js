@@ -1,159 +1,104 @@
-// JavaScript Controller - Fleet Safety Guardian Dashboard
-
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Inisialisasi Ikon Lucide
-  if (window.lucide) {
-    lucide.createIcons();
+  if (window.lucide) lucide.createIcons();
+  const storageKey = 'microsleepEvents';
+  const eventList = document.getElementById('eventList');
+  const labels = { yawn: 'Indikasi menguap', eyes_closed: 'Mata tertutup lama' };
+  const details = { yawn: 'Mulut terbuka berkelanjutan terdeteksi dengan rasio MAR. Ini heuristik, bukan klasifikasi CNN.', eyes_closed: 'Mata tertutup berkelanjutan terdeteksi dengan rasio EAR. Ini heuristik, bukan diagnosis.' };
+  const clock = document.getElementById('liveClock');
+  let chart = null;
+
+  function updateClock() {
+    clock.textContent = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date()) + ' WIB';
   }
 
-  // 2. Jam Digital Real-Time WIB
-  function updateClock() {
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    const seconds = String(now.getSeconds()).padStart(2, '0');
-    const clockEl = document.getElementById('liveClock');
-    if (clockEl) {
-      clockEl.textContent = `${hours}:${minutes}:${seconds} WIB`;
+  function getEvents() {
+    try {
+      const events = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      return Array.isArray(events) ? events.filter((event) => labels[event.type] && Number.isFinite(Date.parse(event.timestamp))) : [];
+    } catch {
+      return [];
     }
   }
-  setInterval(updateClock, 1000);
+
+  function render() {
+    const events = getEvents();
+    const yawns = events.filter((event) => event.type === 'yawn').length;
+    const closures = events.filter((event) => event.type === 'eyes_closed').length;
+    document.getElementById('sessionCount').textContent = `${events.length} kejadian`;
+    document.getElementById('alertCount').textContent = `${closures} kejadian`;
+    document.getElementById('yawnCount').textContent = `${yawns} menguap`;
+    const active = localStorage.getItem('microsleepCameraActive') === 'true';
+    document.getElementById('dashboardStatus').textContent = active ? 'Kamera aktif' : 'Demo lokal';
+    document.getElementById('cameraState').textContent = active ? 'Aktif' : 'Tidak aktif';
+    document.getElementById('cameraState').className = `text-2xl font-extrabold mt-1 ${active ? 'text-emerald-600' : 'text-slate-800'}`;
+    eventList.querySelectorAll('.event-card').forEach((card) => card.remove());
+    document.getElementById('sampleEvents').classList.add('hidden');
+    const empty = document.getElementById('emptyEvents');
+    empty.classList.toggle('hidden', events.length > 0);
+    events.slice(0, 30).forEach((event) => {
+      const yawn = event.type === 'yawn';
+      const card = document.createElement('article');
+      card.className = `event-card border-l-4 ${yawn ? 'border-amber-500 bg-amber-50/50' : 'border-rose-500 bg-rose-50/50'} p-3 rounded-r-xl`;
+      const time = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(event.timestamp));
+      const heading = document.createElement('div');
+      heading.className = 'flex items-center justify-between';
+      const badge = document.createElement('span');
+      badge.className = `text-[11px] font-bold uppercase px-2 py-0.5 rounded ${yawn ? 'text-amber-800 bg-amber-200/60' : 'text-rose-700 bg-rose-200/60'}`;
+      badge.textContent = labels[event.type];
+      const timeEl = document.createElement('time');
+      timeEl.className = 'text-[11px] text-slate-500 font-mono';
+      timeEl.dateTime = event.timestamp;
+      timeEl.textContent = `${time} WIB`;
+      heading.append(badge, timeEl);
+      const description = document.createElement('p');
+      description.className = 'text-xs font-semibold text-slate-800 mt-2';
+      description.textContent = `${details[event.type]} Durasi ${Number(event.duration).toFixed(1)} dtk; skor geometri ${Number(event.score).toFixed(3)}.`;
+      card.append(heading, description);
+      eventList.append(card);
+    });
+    updateChart(events);
+  }
+
+  function updateChart(events) {
+    const canvas = document.getElementById('drowsinessChart');
+    const empty = document.getElementById('chartEmpty');
+    const buckets = new Map();
+    events.forEach((event) => {
+      const date = new Date(event.timestamp);
+      const key = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
+      buckets.set(key, (buckets.get(key) || 0) + 1);
+    });
+    const points = [...buckets.entries()].slice(-20);
+    empty.classList.toggle('hidden', points.length > 0);
+    if (!window.Chart) return;
+    if (chart) {
+      chart.data.labels = points.map(([key]) => key);
+      chart.data.datasets[0].data = points.map(([, count]) => count);
+      chart.update();
+      return;
+    }
+    chart = new Chart(canvas, {
+      type: 'bar',
+      data: { labels: points.map(([key]) => key), datasets: [{ label: 'Event terdeteksi', data: points.map(([, count]) => count), backgroundColor: '#3b82f6', borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  }
+
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    const rows = [['timestamp', 'event', 'duration_seconds', 'geometry_score'], ...getEvents().map((event) => [event.timestamp, event.type, event.duration, event.score])];
+    const csv = rows.map((row) => row.map((value) => `"${String(value ?? '').replaceAll('"', '""')}"`).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'log-deteksi-lokal.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById('refreshDashboard').addEventListener('click', render);
+  window.addEventListener('storage', render);
+  window.addEventListener('microsleep:event', render);
+  window.addEventListener('microsleep:camera-state', render);
   updateClock();
-
-  // 3. Konfigurasi Grafik Tren Kantuk & Alarm (Chart.js)
-  const ctx = document.getElementById('drowsinessChart');
-  if (ctx) {
-    const chartContext = ctx.getContext('2d');
-
-    // Gradien Biru Lembut Transparan di Bawah Garis
-    const gradient = chartContext.createLinearGradient(0, 0, 0, 300);
-    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.35)');
-    gradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
-
-    new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: ['06:00', '06:30', '07:00', '07:30', '08:00', '08:30', '09:00', '09:30', '10:00'],
-        datasets: [
-          {
-            label: 'Indeks Kantuk Pengemudi',
-            data: [0.04, 0.18, 0.08, 0.06, 0.16, 0.22, 0.07, 0.05, 0.09],
-            borderColor: '#2563eb',
-            borderWidth: 2.5,
-            backgroundColor: gradient,
-            fill: true,
-            tension: 0.4,
-            pointBackgroundColor: function(context) {
-              const val = context.dataset.data[context.dataIndex];
-              return val >= 0.15 ? '#ef4444' : '#2563eb';
-            },
-            pointBorderColor: '#ffffff',
-            pointBorderWidth: 2,
-            pointRadius: function(context) {
-              const val = context.dataset.data[context.dataIndex];
-              return val >= 0.15 ? 6 : 3;
-            },
-            pointHoverRadius: 8
-          },
-          {
-            label: 'Ambang Batas Waspada (0.15)',
-            data: [0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15],
-            borderColor: '#f59e0b',
-            borderWidth: 1.5,
-            borderDash: [6, 4],
-            fill: false,
-            pointRadius: 0
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            display: false
-          },
-          tooltip: {
-            backgroundColor: '#1e293b',
-            titleFont: { size: 12, weight: 'bold' },
-            bodyFont: { size: 11 },
-            padding: 10,
-            cornerRadius: 8,
-            callbacks: {
-              label: function(context) {
-                if (context.datasetIndex === 0) {
-                  const val = context.parsed.y;
-                  let note = val >= 0.15 ? ' [ALARM AKTIF]' : ' [Normal]';
-                  return ` Indeks: ${val}${note}`;
-                }
-                return ` Ambang Batas: 0.15`;
-              }
-            }
-          }
-        },
-        scales: {
-          x: {
-            grid: { color: '#f1f5f9' },
-            ticks: { color: '#64748b', font: { size: 11 } }
-          },
-          y: {
-            min: 0,
-            max: 0.30,
-            grid: { color: '#f1f5f9' },
-            ticks: {
-              color: '#64748b',
-              font: { size: 11 },
-              callback: function(value) {
-                return value.toFixed(2);
-              }
-            }
-          }
-        }
-      }
-    });
-  }
-
-  // 4. Unduh Log CSV Dummy
-  const btnExport = document.getElementById('btnExportCsv');
-  if (btnExport) {
-    btnExport.addEventListener('click', () => {
-      const csvContent = "data:text/csv;charset=utf-8," 
-        + "Waktu,Unit,Tipe,Level,Durasi_Detik,Status\n"
-        + "2026-11-23 08:15:00,Unit-01,microsleep,2,1.8,Alarm_Aktif\n"
-        + "2026-11-23 08:02:00,Unit-01,yawn,1,1.6,Peringatan_Lembut\n"
-        + "2026-11-23 07:31:00,Unit-01,face_lost,0,3.2,Wajah_Hilang\n"
-        + "2026-11-23 06:45:00,Unit-01,microsleep,2,2.1,Alarm_Aktif\n";
-      
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      link.setAttribute("download", "log_kejadian_microsleep_unit01.csv");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    });
-  }
+  setInterval(updateClock, 1000);
+  render();
 });
-
-// 5. Fungsi Modal Pop-up Detail
-window.showDetail = function(title, body) {
-  const modal = document.getElementById('detailModal');
-  const modalTitle = document.getElementById('modalTitle');
-  const modalBody = document.getElementById('modalBody');
-
-  if (modal && modalTitle && modalBody) {
-    modalTitle.textContent = title;
-    modalBody.textContent = body;
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  }
-};
-
-window.closeModal = function() {
-  const modal = document.getElementById('detailModal');
-  if (modal) {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
-};
-

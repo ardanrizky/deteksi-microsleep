@@ -77,7 +77,7 @@
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
             </span>
-            <span class="text-xs font-semibold text-emerald-400">Online</span>
+            <span id="dashboardStatus" class="text-xs font-semibold text-slate-300">Demo lokal</span>
           </div>
         </div>
 
@@ -96,9 +96,9 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sesi Hari Ini</p>
-            <h3 class="text-2xl font-extrabold text-slate-800 mt-1">3 Sesi</h3>
+            <h3 id="sessionCount" class="text-2xl font-extrabold text-slate-800 mt-1">0 kejadian</h3>
             <p class="text-xs text-blue-600 font-medium mt-1 flex items-center">
-              <i data-lucide="clock" class="w-3.5 h-3.5 mr-1"></i> Total durasi 5j 20m
+              <i data-lucide="clock" class="w-3.5 h-3.5 mr-1"></i> Tercatat di browser ini
             </p>
           </div>
           <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -112,9 +112,9 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-semibold uppercase tracking-wider text-rose-500">Alarm Level 2 (Microsleep)</p>
-            <h3 class="text-2xl font-extrabold text-rose-600 mt-1">2 Kejadian</h3>
+            <h3 id="alertCount" class="text-2xl font-extrabold text-rose-600 mt-1">0 kejadian</h3>
             <p class="text-xs text-rose-600 font-medium mt-1 flex items-center">
-              <i data-lucide="alert-triangle" class="w-3.5 h-3.5 mr-1"></i> Respon alarm kabin: 100%
+              <i data-lucide="alert-triangle" class="w-3.5 h-3.5 mr-1"></i> Log deteksi tersimpan lokal
             </p>
           </div>
           <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -128,9 +128,9 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Frekuensi Alarm</p>
-            <h3 class="text-2xl font-extrabold text-slate-800 mt-1">0.8 / jam</h3>
-            <p class="text-xs text-emerald-600 font-medium mt-1 flex items-center">
-              <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mr-1"></i> Di bawah ambang waspada (< 1.0)
+            <h3 id="yawnCount" class="text-2xl font-extrabold text-slate-800 mt-1">0 menguap</h3>
+            <p class="text-xs text-slate-500 font-medium mt-1 flex items-center">
+              <i data-lucide="activity" class="w-3.5 h-3.5 mr-1"></i> Indikasi heuristik MAR
             </p>
           </div>
           <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -144,9 +144,9 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Performa Kamera Unit</p>
-            <h3 class="text-2xl font-extrabold text-slate-800 mt-1">22 FPS</h3>
-            <p class="text-xs text-emerald-600 font-medium mt-1 flex items-center">
-              <i data-lucide="cpu" class="w-3.5 h-3.5 mr-1"></i> Stabil di CPU Laptop (MediaPipe)
+            <h3 id="cameraState" class="text-2xl font-extrabold text-slate-800 mt-1">Tidak aktif</h3>
+            <p class="text-xs text-slate-500 font-medium mt-1 flex items-center">
+              <i data-lucide="cpu" class="w-3.5 h-3.5 mr-1"></i> Status kamera lokal
             </p>
           </div>
           <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -166,7 +166,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
             <div>
               <h2 class="text-base font-bold text-slate-800">Tren Tingkat Kewaspadaan & Kejadian Alarm</h2>
-              <p class="text-xs text-slate-500">Fluktuasi indikator kantuk dan kejadian alarm microsleep sepanjang rute perjalanan</p>
+              <p class="text-xs text-slate-500">Jumlah event dari sesi kamera lokal yang tersimpan di browser ini</p>
             </div>
             <div class="flex items-center space-x-2">
               <span class="inline-flex items-center text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md">
@@ -182,6 +182,7 @@
           <div class="mt-4 relative h-72 w-full">
             <canvas id="drowsinessChart"></canvas>
           </div>
+          <p id="chartEmpty" class="mt-2 text-center text-xs text-slate-400">Grafik akan terisi dari event kamera yang tersimpan di browser ini.</p>
         </div>
 
         <!-- Chart Footer Notes -->
@@ -205,8 +206,9 @@
         </div>
 
         <!-- Event List -->
-        <div class="mt-4 space-y-3 flex-1 overflow-y-auto max-h-[300px] pr-1">
-          
+        <div id="eventList" class="mt-4 space-y-3 flex-1 overflow-y-auto max-h-[300px] pr-1">
+          <p id="emptyEvents" class="py-8 text-center text-xs text-slate-400">Belum ada event kamera. Jalankan deteksi di halaman Kamera Deteksi.</p>
+          <div id="sampleEvents" class="space-y-3">
           <!-- Event 1: Microsleep (Merah) -->
           <div class="event-card border-l-4 border-rose-500 bg-rose-50/50 hover:bg-rose-50 p-3 rounded-r-xl transition">
             <div class="flex items-center justify-between">
@@ -258,6 +260,7 @@
               <button onclick="showDetail('Microsleep Terdeteksi', 'Mata terpejam 2.1 detik. Alarm keras kabin menyala dan pengemudi segera merespons membuka mata.')" class="text-rose-600 font-semibold hover:underline">Detail</button>
             </div>
           </div>
+          </div>
 
         </div>
 
@@ -270,13 +273,13 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-800">Status Perangkat Armada Terpantau</h2>
-          <p class="text-xs text-slate-500">Daftar unit kendaraan dan kondisi komunikasi data ke server pusat</p>
+          <p class="text-xs text-slate-500">Status simulasi perangkat; tidak terhubung ke server armada</p>
         </div>
         <div class="flex items-center space-x-2">
           <button id="btnExportCsv" class="inline-flex items-center text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg transition">
             <i data-lucide="download" class="w-3.5 h-3.5 mr-1.5 text-slate-600"></i> Unduh Log CSV
           </button>
-          <button onclick="alert('Sinkronisasi data unit berhasil!')" class="inline-flex items-center text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded-lg shadow-sm transition">
+          <button id="refreshDashboard" class="inline-flex items-center text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded-lg shadow-sm transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5 mr-1.5"></i> Segarkan Data
           </button>
         </div>
@@ -310,7 +313,7 @@
                 </span>
               </td>
               <td class="py-3 px-3 text-emerald-600 font-mono">5 detik lalu (Kuat)</td>
-              <td class="py-3 px-3">CNN Mata + CNN Mulut v1</td>
+              <td class="py-3 px-3">Landmark EAR/MAR (prototipe)</td>
               <td class="py-3 px-3 text-right">
                 <button onclick="alert('Unit-01 sedang berjalan normal di rute KM 114.')" class="text-blue-600 hover:text-blue-800 font-semibold">Kelola</button>
               </td>
@@ -329,7 +332,7 @@
                 </span>
               </td>
               <td class="py-3 px-3 text-slate-400 font-mono">Selesai Shift Kerja</td>
-              <td class="py-3 px-3">CNN Mata + CNN Mulut v1</td>
+              <td class="py-3 px-3">Landmark EAR/MAR (prototipe)</td>
               <td class="py-3 px-3 text-right">
                 <button onclick="alert('Unit-02 parkir di depo pusat.')" class="text-slate-500 hover:text-slate-700 font-semibold">Riwayat</button>
               </td>
@@ -348,7 +351,7 @@
                 </span>
               </td>
               <td class="py-3 px-3 text-amber-600 font-mono">14 menit lalu (Sinyal Hilang)</td>
-              <td class="py-3 px-3">CNN Mata + CNN Mulut v1</td>
+              <td class="py-3 px-3">Landmark EAR/MAR (prototipe)</td>
               <td class="py-3 px-3 text-right">
                 <button onclick="alert('Buffer lokal unit-03 aktif menyimpan data offline.')" class="text-amber-700 hover:text-amber-900 font-semibold">Cek Buffer</button>
               </td>
