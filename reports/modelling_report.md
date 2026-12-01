@@ -1,4 +1,4 @@
-# Sesi Modelling Lokal — Preflight
+# Sesi Modelling Lokal — Hasil CNN Awal
 
 **G1 lulus dengan catatan.** Sesi menggunakan `yawn_eye_dataset_new` saja. Sumber bukti: [inventaris EDA](metrics/eda_summary.json) dan [environment](metrics/environment.json).
 
@@ -19,14 +19,23 @@ Notebook 03 dijalankan ulang pada split lokal karena referensi hash split dari h
 
 Angka sangat tinggi ini hanya hasil validasi pada pseudo-grup dan split lokal baru; bukan bukti generalisasi atau independensi subjek. G3 `passed_with_notes`; baseline landmark mata tidak berlaku untuk crop mata tunggal.
 
-## Pemeriksaan Gate
+## Training CNN Awal — G4 belum lulus
+
+TensorFlow diperbaiki di `.venv` ke versi 2.20.0. Skrip `train_cnn.py` melatih model terpisah untuk mata dan mulut dengan cache train/validasi saja; artefak metrik ada di [cnn_trainval_seed42.json](metrics/cnn_trainval_seed42.json), bobot eksperimen berada di `models/experiments/`. Holdout tidak dibuka.
+
+| Task | AP validasi | Precision | Recall | Catatan |
+|---|---:|---:|---:|---|
+| Mata tertutup | 0.673 | 1.000 | 0.136 | Recall rendah; ambang precision≥0.90 menghasilkan sedikit positif |
+| Menguap | 0.565 | 1.000 | 0.028 | Recall sangat rendah; belum layak untuk deteksi |
+
+Hasil CNN jauh di bawah baseline mulut yang sebelumnya sangat tinggi. Ini sinyal kuat untuk tidak mempromosikan model dan menyelidiki kontras train/validasi, augmentasi, dan split yang rapuh. Ini satu run seed, bukan evaluasi final.
 
 | Gate | Status | Bukti atau prasyarat |
 |---|---|---|
 | G1 · Audit | Lulus dengan catatan | Inventaris train, grid label, diagnostik metadata, pseudo-grup, dan cakupan FaceMesh tercatat. Pseudo-grup tidak membuktikan independensi subjek. |
 | G2 · Split | Lulus dengan catatan | [Audit teknis](metrics/leakage_audit.json) lulus dan [ambang Bab 3](metrics/thresholds_v1.json) disetujui. Tidak ada pseudo-grup atau klaster pHash yang melintasi split. Holdout internal berasal dari pool train; test bawaan tidak dipakai. |
 | G3 · Baseline | Lulus dengan catatan | MAR, regresi logistik, Random Forest, dan MLP tercatat di [baseline_val.json](metrics/baseline_val.json). Cakupan ROI landmark dihitung pada irisan G2 yang sudah difilter. Baseline landmark mata tidak berlaku. Holdout tidak dibuka. |
-| G4 · Training | Belum dijalankan | Memerlukan G3 dan bukti sanity check, kualitas validasi, serta eksperimen multi-seed. |
+| G4 · Training | Belum lulus | Satu run CNN per task selesai, tetapi recall rendah, kontrol label teracak/overfit 64 sampel belum dieksekusi, dan multi-seed belum dilakukan. Jangan lanjut membuka holdout. |
 | G5 · Evaluasi | Belum dijalankan | Memerlukan model terkunci, test internal sah, dan CI berbasis grup. Tidak ada test eksternal lintas dataset. |
 | G6 · Event | Belum dijalankan | Tidak ada rekaman dev/test beranotasi dengan persetujuan terdokumentasi di workspace. |
 | G7 · Benchmark | Belum dijalankan | Memerlukan model final dan benchmark pipeline di CPU target. |
@@ -39,4 +48,4 @@ Angka sangat tinggi ini hanya hasil validasi pada pseudo-grup dan split lokal ba
 
 Sebelum training CNN utama, tinjau sampel pasangan pHash jarak 4 secara visual (train/val saja), jalankan kontrol label teracak, dan laporkan pembanding train–validasi. Jika ditemukan sesi yang melintasi split, revisi grouping dalam versi split baru dan ulangi baseline. Jangan memilih aturan dari holdout.
 
-**Langkah berikutnya:** Jalankan sanity check G4 sebelum training CNN utama. Jaga kedua holdout tetap terkunci. Lisensi belum diverifikasi dan tidak menjadi penghalang sesi lokal atas keputusan pengguna.
+**Langkah berikutnya:** Verifikasi preprocessing dan label, jalankan overfit-subset serta kontrol label teracak, lalu diagnosis kegagalan validasi dan ulangi eksperimen tanpa mengubah split diam-diam. Jaga kedua holdout tetap terkunci. Lisensi belum diverifikasi dan tidak menjadi penghalang sesi lokal atas keputusan pengguna.

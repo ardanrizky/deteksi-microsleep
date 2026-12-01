@@ -1,0 +1,88 @@
+{
+  "eye": {
+    "task": "eye",
+    "seed": 42,
+    "epochs_ran": 8,
+    "best_val_pr_auc_during_fit": 0.6673303842544556,
+    "val_average_precision": 0.6725915988438693,
+    "val_precision": 1.0,
+    "val_recall": 0.13636363636363635,
+    "val_f1": 0.24,
+    "threshold": 0.021115867421030998,
+    "threshold_rule": "recall_at_precision",
+    "confusion_matrix": [
+      [
+        88,
+        0
+      ],
+      [
+        76,
+        12
+      ]
+    ],
+    "train_count": 882,
+    "val_count": 176,
+    "train_label_counts": [
+      441,
+      441
+    ],
+    "val_label_counts": [
+      88,
+      88
+    ],
+    "input_shape": [
+      64,
+      64,
+      1
+    ],
+    "split_sha256": "219751bdd5065b5d65c1a531449f3cc233eadd692bcb5c0fa2f7489ac7b59fbb",
+    "pre_version": "pre_v1",
+    "framework": "tensorflow-2.20.0",
+    "n_params": 27521,
+    "holdout_accessed": false,
+    "created_utc": "2026-12-01T05:13:09.225543+00:00"
+  },
+  "mouth": {
+    "task": "mouth",
+    "seed": 42,
+    "epochs_ran": 15,
+    "best_val_pr_auc_during_fit": 0.5979456901550293,
+    "val_average_precision": 0.5645081165166782,
+    "val_precision": 1.0,
+    "val_recall": 0.028169014084507043,
+    "val_f1": 0.0547945205479452,
+    "threshold": 0.9991320967674255,
+    "threshold_rule": "recall_at_precision",
+    "confusion_matrix": [
+      [
+        72,
+        0
+      ],
+      [
+        69,
+        2
+      ]
+    ],
+    "train_count": 713,
+    "val_count": 143,
+    "train_label_counts": [
+      359,
+      354
+    ],
+    "val_label_counts": [
+      72,
+      71
+    ],
+    "input_shape": [
+      64,
+      64,
+      1
+    ],
+    "split_sha256": "219751bdd5065b5d65c1a531449f3cc233eadd692bcb5c0fa2f7489ac7b59fbb",
+    "pre_version": "pre_v1",
+    "framework": "tensorflow-2.20.0",
+    "n_params": 27521,
+    "holdout_accessed": false,
+    "created_utc": "2026-12-01T05:13:21.373928+00:00"
+  }
+}
