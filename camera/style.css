@@ -64,20 +64,15 @@ button:focus-visible, a:focus-visible {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: var(--logo-gap, 11px);
   color: inherit;
   text-decoration: none;
   flex-shrink: 0;
 }
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  height: 30px;
-}
-.brand-mark img { height: 100%; width: auto; object-fit: contain; display: block; }
+.brand-mark { display: inline-flex; align-items: center; height: var(--logo-size, 30px); }
 .brand-copy { display: inline-flex; align-items: center; }
-.brand-copy strong { font-size: 20px; font-weight: 800; letter-spacing: -0.55px; line-height: 1; color: var(--ink); }
-.brand-accent { color: var(--accent); }
+.brand-copy strong { font-size: var(--logo-word-size, 20px); font-weight: var(--logo-word-weight, 800); letter-spacing: var(--logo-letter-spacing, -0.55px); line-height: 1; color: var(--logo-word-color, var(--ink)); }
+.brand-accent { color: var(--logo-word-accent, var(--accent)); }
 
 .main-nav {
   display: flex;

@@ -59,26 +59,12 @@ a:focus-visible, button:focus-visible {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--logo-gap, 11px);
   flex-shrink: 0;
 }
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-}
-.brand-mark img {
-  height: 100%;
-  width: auto;
-  display: block;
-}
-.brand-word {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  color: #ffffff;
-}
-.brand-accent { color: var(--accent-light); }
+.brand-mark { display: inline-flex; align-items: center; height: var(--logo-size, 30px); }
+.brand-word { font-size: var(--logo-word-size, 20px); font-weight: var(--logo-word-weight, 800); letter-spacing: var(--logo-letter-spacing, -0.55px); line-height: 1; color: var(--logo-word-color, #fff); }
+.brand-accent { color: var(--logo-word-accent, var(--accent-light)); }
 
 .nav-links {
   display: flex;

@@ -6,17 +6,27 @@
   <meta name="theme-color" content="#0c1f5a">
   <title>DontBlink — Deteksi Dini Kantuk & Microsleep</title>
   <link rel="icon" type="image/png" href="assets/dontblink-mark.png?v=2">
+  <script>
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href]');
+      if (!link) return;
+      const target = new URL(link.href, location.href);
+      if (target.origin === location.origin && target.pathname.includes('/dashboard/')) sessionStorage.setItem('dbIntro', '1');
+    });
+  </script>
+  <script src="shared/logo.js?v=2" defer></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="landing.css?v=3">
+  <link rel="stylesheet" href="landing.css?v=4">
+  <link rel="stylesheet" href="shared/logo.css?v=2">
 </head>
 <body>
   <section class="hero" id="beranda">
     <header class="hero-nav">
-      <a class="brand" href="index.html" aria-label="DontBlink Beranda">
-        <span class="brand-mark"><img src="assets/dontblink-mark-dark.png?v=1" alt="Logo DontBlink"></span>
+      <a class="brand" href="index.html" aria-label="DontBlink Beranda" data-brand-logo>
+        <span class="brand-mark" data-brand-mark></span>
         <span class="brand-word">Dont<span class="brand-accent">Blink</span></span>
       </a>
 
